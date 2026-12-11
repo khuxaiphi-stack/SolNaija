@@ -91,7 +91,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/health") {
       return sendJson(res, 200, {
         ok: true,
-        service: "solana-naija-pulse",
+        service: "solnaija",
         apiKeyConfigured: Boolean(process.env.COINGECKO_API_KEY),
         plan: process.env.COINGECKO_PLAN || "pro"
       });
@@ -143,7 +143,7 @@ const server = http.createServer(async (req, res) => {
 
 if (require.main === module) {
   server.listen(PORT, () => {
-    console.log(`Solana Naija Pulse running on http://localhost:${PORT}`);
+    console.log(`SolNaija running on http://localhost:${PORT}`);
     console.log(`CoinGecko server key configured: ${Boolean(process.env.COINGECKO_API_KEY)}`);
   });
 }

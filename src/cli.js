@@ -54,7 +54,7 @@ async function main() {
   );
 
   const md = [
-    `# Solana Naija Pulse — Automated Multilingual Brief`,
+    `# SolNaija — Automated Multilingual Brief`,
     ``,
     `- **Generated:** ${summary.generated_at}`,
     `- **Source:** ${summary.source}`,

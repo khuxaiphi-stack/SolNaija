@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solana Naija Pulse</title>
+  <title>SolNaija</title>
   <meta name="description" content="Solana on-chain liquidity in Naira and USD, with daily Hausa (Boko), Nigerian Pidgin, and English market briefs via CoinGecko." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -618,7 +618,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-left">
-        <span class="brand">Solana Naija Pulse</span>
+        <span class="brand">SolNaija</span>
         <nav class="nav-tabs" aria-label="Workspace views">
           <button class="nav-tab active" id="nav-pools" onclick="setView('pools')">Pools</button>
           <button class="nav-tab" id="nav-brief" onclick="setView('brief')">Daily Brief</button>
@@ -742,7 +742,7 @@
 
     <footer>
       <span>Huzaifa Ahmed · CoinGecko Long Tail Hackathon</span>
-      <span>Data: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · <a href="https://github.com/khuxaiphi-stack/solana-naija-pulse" target="_blank" rel="noopener">GitHub</a></span>
+      <span>Data: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · <a href="https://github.com/khuxaiphi-stack/SolNaija" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </main>
 
@@ -1292,7 +1292,7 @@
       const blob = new Blob([JSON.stringify({ summary: state.summary, reports: state.reports }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `solana-naija-pulse-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `solnaija-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     }
 

@@ -314,7 +314,7 @@
 
     if (!g || !l || !r) {
       return [
-        clampPost(`Rahoton Solana Naija Pulse: SOL = $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}). Babu tafkunan kasuwa da aka dawo da su yanzu.`)
+        clampPost(`Rahoton SolNaija: SOL = $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}). Babu tafkunan kasuwa da aka dawo da su yanzu.`)
       ];
     }
 
@@ -336,7 +336,7 @@
 
     if (!g || !l || !r) {
       return [
-        clampPost(`Solana Naija Pulse: SOL dey $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}). No pools loaded yet.`)
+        clampPost(`SolNaija: SOL dey $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}). No pools loaded yet.`)
       ];
     }
 
@@ -358,12 +358,12 @@
 
     if (!g || !l || !r) {
       return [
-        clampPost(`Solana Naija Pulse: SOL is $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}). No pools available yet.`)
+        clampPost(`SolNaija: SOL is $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}). No pools available yet.`)
       ];
     }
 
     return [
-      clampPost(`1/5 Solana Long-Tail Pulse (Daily On-Chain Brief):\nSOL: $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}) [${solSign}${fx.sol_24h_change_pct}%] | 1 USD ≈ ₦${Math.round(fx.usd_ngn)}\nScanned ${h.total_pools_scanned} Solana pools via CoinGecko On-Chain data; ${h.high_risk_count} flagged HIGH RISK.`),
+      clampPost(`1/5 SolNaija — Daily Solana On-Chain Brief:\nSOL: $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}) [${solSign}${fx.sol_24h_change_pct}%] | 1 USD ≈ ₦${Math.round(fx.usd_ngn)}\nScanned ${h.total_pools_scanned} Solana pools via CoinGecko On-Chain data; ${h.high_risk_count} flagged HIGH RISK.`),
       clampPost(`2/5 Top 24h Mover:\n${g.name} (${g.dex}): ${g.formatted.price_usd} (${g.formatted.price_ngn}) | ${g.formatted.change_24h}\n24h Volume: ${g.formatted.volume_24h_usd} | Liquidity: ${g.formatted.reserve_usd} (${g.formatted.reserve_ngn}).`),
       clampPost(`3/5 Deepest Pool Reserves:\n${l.name} (${l.dex}) holds ${l.formatted.reserve_usd} (${l.formatted.reserve_ngn}).\nBuy Pressure: ${l.buy_pressure_pct}% | Est. $1k sell impact: ~${l.est_impact_1k_pct}% | Health: ${l.health_score}/100.`),
       clampPost(`4/5 Highest Long-Tail Risk Signal:\n${r.name} (${r.dex}) — Health ${r.health_score}/100 (${r.verdict}).\nReserves: ${r.formatted.reserve_usd}, Vol/Liq: ${r.vol_liq_ratio}x, age: ${r.age_label}. Est. $1k sell impact: ~${r.est_impact_1k_pct}%.`),

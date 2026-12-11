@@ -1,8 +1,11 @@
-# Solana Naija Pulse
+# SolNaija
 
 **CoinGecko Long Tail Hackathon (`Analytics, Data & Media` Track on Superteam Earn)**
 
-**Solana Naija Pulse** is an on-chain Solana liquidity and risk intelligence desk built for Nigerian and West African traders. It screens live Solana DEX pools via CoinGecko's on-chain data stack, converts every price, reserve, volume, and exit-slippage estimate into **₦ Naira (`NGN`)** alongside **`$ USD`**, and publishes deterministic 5-post daily market dispatches in **Hausa (Standard Boko Orthography `ɓ, ɗ, ƙ, ƴ`)**, **Nigerian Pidgin**, and **English**.
+- **Live App:** https://khuxaiphi-stack.github.io/SolNaija/
+- **Repository:** https://github.com/khuxaiphi-stack/SolNaija
+
+**SolNaija** is an on-chain Solana liquidity and risk intelligence desk built for Nigerian and West African traders. It screens live Solana DEX pools via CoinGecko's on-chain data stack, converts every price, reserve, volume, and exit-slippage estimate into **₦ Naira (`NGN`)** alongside **`$ USD`**, and publishes deterministic 5-post daily market dispatches in **Hausa (Standard Boko Orthography `ɓ, ɗ, ƙ, ƴ`)**, **Nigerian Pidgin**, and **English**.
 
 ---
 
