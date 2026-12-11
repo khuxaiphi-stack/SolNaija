@@ -69,17 +69,29 @@
       --candle-down: #e5534b;
     }
 
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 0.28s;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     html.theme-transition,
     html.theme-transition *,
     html.theme-transition *::before,
     html.theme-transition *::after {
-      transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                  color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  fill 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  stroke 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
     @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none !important;
+      }
       html.theme-transition,
       html.theme-transition *,
       html.theme-transition *::before,
@@ -1728,11 +1740,10 @@
       const step = plotW / candles.length;
       const bodyW = Math.max(2.5, Math.min(8, step * 0.62));
 
-      const styles = getComputedStyle(document.documentElement);
-      const gridColor = styles.getPropertyValue("--chart-grid").trim() || "#edf0ee";
-      const labelColor = styles.getPropertyValue("--ink-3").trim() || "#7d8e85";
-      const upColor = styles.getPropertyValue("--candle-up").trim() || "#0b6e4f";
-      const downColor = styles.getPropertyValue("--candle-down").trim() || "#b42318";
+      const gridColor = "var(--chart-grid)";
+      const labelColor = "var(--ink-3)";
+      const upColor = "var(--candle-up)";
+      const downColor = "var(--candle-down)";
 
       let out = "";
       [maxP, (maxP + minP) / 2, minP].forEach((val) => {
@@ -2552,24 +2563,34 @@
 
     function applyTheme(theme, animate = false) {
       const root = document.documentElement;
-      if (animate) {
-        root.classList.add("theme-transition");
-        clearTimeout(window.__themeTimer);
-        window.__themeTimer = setTimeout(() => root.classList.remove("theme-transition"), 360);
-      }
-      if (theme === "dark") root.setAttribute("data-theme", "dark");
-      else root.removeAttribute("data-theme");
-      const btn = document.getElementById("theme-toggle");
-      if (btn) {
-        btn.innerHTML = theme === "dark" ? SUN_SVG : MOON_SVG;
-        btn.title = theme === "dark" ? "Switch to light mode" : "Switch to night mode";
-        if (animate) {
-          btn.classList.remove("pop");
-          void btn.offsetWidth;
-          btn.classList.add("pop");
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const updateDom = () => {
+        if (theme === "dark") root.setAttribute("data-theme", "dark");
+        else root.removeAttribute("data-theme");
+        const btn = document.getElementById("theme-toggle");
+        if (btn) {
+          btn.innerHTML = theme === "dark" ? SUN_SVG : MOON_SVG;
+          btn.title = theme === "dark" ? "Switch to light mode" : "Switch to night mode";
+          if (animate && !reducedMotion) {
+            btn.classList.remove("pop");
+            void btn.offsetWidth;
+            btn.classList.add("pop");
+          }
         }
+      };
+
+      if (animate && !reducedMotion && typeof document.startViewTransition === "function") {
+        document.startViewTransition(updateDom);
+        return;
       }
-      if (state.solCandles.length) renderSolChart();
+
+      if (animate && !reducedMotion) {
+        root.classList.add("theme-transition");
+        void root.offsetWidth; // Force style flush so every element transitions from frame 0
+        clearTimeout(window.__themeTimer);
+        window.__themeTimer = setTimeout(() => root.classList.remove("theme-transition"), 320);
+      }
+      updateDom();
     }
 
     function toggleTheme() {
