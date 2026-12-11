@@ -10,62 +10,63 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #f7f8f5;
+      --paper: #f8f8f7;
       --surface: #ffffff;
-      --sheet-bg: #fafafa;
-      --subtle: #eef1ed;
-      --row-hover: #f3f6f4;
-      --ink: #0f1f18;
-      --ink-2: #52645b;
-      --ink-3: #7d8e85;
+      --sheet-bg: #ffffff;
+      --subtle: #f1f2f0;
+      --row-hover: #f5f6f4;
+      --ink: #141715;
+      --ink-2: #525855;
+      --ink-3: #737a76;
       --emerald: #0b6e4f;
-      --emerald-dark: #074f38;
-      --emerald-soft: #e6f3ee;
-      --banner-bg: #0b6e4f;
+      --emerald-dark: #08543c;
+      --emerald-soft: rgba(11, 110, 79, 0.1);
+      --banner-bg: #0a5c42;
       --amber: #a85507;
-      --amber-soft: #fef3e2;
-      --crimson: #b42318;
-      --crimson-soft: #fdecec;
-      --rule: #e1e7e3;
-      --rule-strong: #c5d0c9;
-      --dot-rule: #dcdede;
+      --amber-soft: rgba(168, 85, 7, 0.1);
+      --crimson: #c22e28;
+      --crimson-soft: rgba(194, 46, 40, 0.1);
+      --rule: rgba(20, 23, 21, 0.08);
+      --rule-strong: rgba(20, 23, 21, 0.14);
+      --dot-rule: rgba(20, 23, 21, 0.12);
       --axis-line: #9fbeb3;
-      --pill-border: #a8c7bc;
-      --risk-pill-border: #dfa6a3;
-      --chart-grid: #edf0ee;
+      --pill-border: rgba(11, 110, 79, 0.28);
+      --risk-pill-border: rgba(194, 46, 40, 0.28);
+      --chart-grid: rgba(20, 23, 21, 0.06);
       --candle-up: #0b6e4f;
-      --candle-down: #b42318;
+      --candle-down: #c22e28;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --serif: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --mono: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     [data-theme="dark"] {
-      --paper: #0b110f;
-      --surface: #121b18;
-      --sheet-bg: #121b18;
-      --subtle: #192521;
-      --row-hover: #17231f;
-      --ink: #edf3f0;
-      --ink-2: #9fb0a7;
-      --ink-3: #6c7f76;
-      --emerald: #10a375;
-      --emerald-dark: #34d399;
-      --emerald-soft: rgba(16, 163, 117, 0.16);
-      --banner-bg: #0c4d39;
-      --amber: #f0a43c;
-      --amber-soft: rgba(240, 164, 60, 0.14);
-      --crimson: #f0645a;
-      --crimson-soft: rgba(240, 100, 90, 0.16);
-      --rule: #21302a;
-      --rule-strong: #2e423a;
-      --dot-rule: #2a3b34;
+      --paper: #121313;
+      --surface: #181919;
+      --sheet-bg: #181919;
+      --subtle: #212222;
+      --row-hover: #1d1e1e;
+      --ink: #ededed;
+      --ink-2: #a1a1a6;
+      --ink-3: #7d7e83;
+      --emerald: #2bb67d;
+      --emerald-dark: #4cc38a;
+      --emerald-soft: rgba(43, 182, 125, 0.14);
+      --banner-bg: #0f3d2e;
+      --amber: #e3a03b;
+      --amber-soft: rgba(227, 160, 59, 0.14);
+      --crimson: #e5534b;
+      --crimson-soft: rgba(229, 83, 75, 0.14);
+      --rule: rgba(237, 237, 237, 0.08);
+      --rule-strong: rgba(237, 237, 237, 0.14);
+      --dot-rule: rgba(237, 237, 237, 0.1);
       --axis-line: #2d5c4c;
-      --pill-border: #2c6653;
-      --risk-pill-border: #7a3430;
-      --chart-grid: #1d2b26;
-      --candle-up: #10a375;
-      --candle-down: #ef5350;
+      --pill-border: rgba(43, 182, 125, 0.3);
+      --risk-pill-border: rgba(229, 83, 75, 0.3);
+      --chart-grid: rgba(237, 237, 237, 0.06);
+      --candle-up: #4cc38a;
+      --candle-down: #e5534b;
     }
 
     html.theme-transition,
@@ -114,25 +115,25 @@
     .topbar-inner {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 0.75rem 1.75rem;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1.25rem;
+      gap: 20px;
       flex-wrap: wrap;
     }
 
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 1.75rem;
+      gap: 24px;
     }
 
     .brand {
       font-family: var(--sans);
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
       color: var(--ink);
       line-height: 1;
     }
@@ -140,7 +141,7 @@
     .nav-tabs {
       position: relative;
       display: flex;
-      gap: 0.25rem;
+      gap: 4px;
     }
 
     .nav-tab {
@@ -148,13 +149,13 @@
       z-index: 1;
       background: transparent;
       border: none;
-      padding: 0.42rem 0.8rem;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
       color: var(--ink-2);
       cursor: pointer;
-      transition: color 0.22s ease, background-color 0.2s ease;
+      transition: color 0.18s var(--ease), background-color 0.18s var(--ease);
     }
 
     .nav-tab:hover { color: var(--ink); }
@@ -162,7 +163,7 @@
     .nav-tab.active { color: var(--emerald-dark); }
     .nav-tabs:not(.has-thumb) .nav-tab.active { background: var(--emerald-soft); }
 
-    /* Unified Sliding Pill Indicator for All Toggles */
+    /* Unified Sliding Pill Indicator for All Toggles (Transform/Opacity only) */
     .pill-thumb {
       position: absolute;
       top: 0;
@@ -170,14 +171,14 @@
       z-index: 0;
       pointer-events: none;
       opacity: 0;
-      will-change: transform, width;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+      will-change: transform;
+      transition: transform 0.22s var(--ease), opacity 0.16s var(--ease);
     }
     .pill-thumb.no-anim { transition: none !important; }
-    .nav-tabs .pill-thumb { background: var(--emerald-soft); border-radius: 6px; }
-    .tf-group .pill-thumb { background: var(--surface); border-radius: 4px; box-shadow: 0 1px 3px rgba(15, 31, 24, 0.1); }
-    .seg .pill-thumb { background: var(--surface); border-radius: 4px; box-shadow: 0 1px 3px rgba(15, 31, 24, 0.1); }
-    .sheet-banner-controls .pill-thumb { background: #ffffff; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+    .nav-tabs .pill-thumb { background: var(--emerald-soft); border-radius: 8px; }
+    .tf-group .pill-thumb { background: var(--surface); border-radius: 4px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+    .seg .pill-thumb { background: var(--surface); border-radius: 6px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+    .sheet-banner-controls .pill-thumb { background: #ffffff; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
 
     @keyframes themeIconPop {
       0% { opacity: 0; transform: rotate(-45deg) scale(0.65); }
@@ -194,21 +195,21 @@
     .search-box {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 8px;
       background: var(--paper);
       border: 1px solid var(--rule);
-      border-radius: 6px;
-      padding: 0.2rem 0.25rem 0.2rem 0.65rem;
-      width: 268px;
-      transition: border-color 0.15s ease, width 0.15s ease;
+      border-radius: 8px;
+      padding: 4px 4px 4px 12px;
+      width: 280px;
+      transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
     }
-    .search-box:focus-within { border-color: var(--emerald); background: var(--surface); width: 316px; }
+    .search-box:focus-within { border-color: var(--emerald); background: var(--surface); }
     .search-icon {
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       color: var(--ink-3);
       flex-shrink: 0;
-      transition: color 0.15s ease;
+      transition: color 0.16s var(--ease);
     }
     .search-box:focus-within .search-icon { color: var(--emerald); }
 
@@ -327,38 +328,30 @@
       min-width: 0;
     }
     .ext-badge {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      background: var(--subtle);
+      border: 1px solid var(--rule);
+      color: var(--ink-2);
     }
-    .ext-badge.gecko {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.26);
-      color: var(--emerald);
-    }
-    .ext-badge.solscan {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.26);
-      color: #0ea5e9;
-    }
-    [data-theme="dark"] .ext-badge.solscan { color: #38bdf8; }
-    .ext-badge svg { width: 15px; height: 15px; }
+    .ext-badge svg { width: 16px; height: 16px; }
     .ext-meta { display: flex; flex-direction: column; min-width: 0; }
-    .ext-name { font-size: 0.82rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
-    .ext-sub { font-size: 0.69rem; color: var(--ink-3); line-height: 1.2; margin-top: 2px; }
+    .ext-name { font-size: 0.82rem; font-weight: 500; color: var(--ink); line-height: 1.2; }
+    .ext-sub { font-size: 0.72rem; color: var(--ink-3); line-height: 1.25; margin-top: 2px; }
     .ext-arrow {
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
       color: var(--ink-3);
       flex-shrink: 0;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+      transition: transform 0.18s var(--ease), color 0.16s var(--ease);
     }
     .ext-link-card:hover .ext-arrow {
-      color: var(--emerald);
+      color: var(--ink);
       transform: translate(2px, -2px);
     }
 
@@ -412,7 +405,7 @@
     .shell {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 2rem 1.75rem 4rem;
+      padding: 32px 24px 64px;
     }
 
     /* Clean, Airy Masthead Strip + Live SOL Candlestick Widget */
@@ -420,25 +413,25 @@
       display: grid;
       grid-template-columns: 1fr auto;
       align-items: end;
-      gap: 2.25rem;
-      padding-bottom: 1.75rem;
-      margin-bottom: 1.75rem;
+      gap: 32px;
+      padding-bottom: 24px;
+      margin-bottom: 24px;
       border-bottom: 1px solid var(--rule-strong);
     }
 
     .summary-right {
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
-      width: 470px;
+      gap: 16px;
+      width: 472px;
       max-width: 100%;
     }
 
     .sol-chart-box {
       background: var(--surface);
       border: 1px solid var(--rule);
-      border-radius: 8px;
-      padding: 0.65rem 0.85rem 0.55rem;
+      border-radius: 10px;
+      padding: 12px 16px 8px;
     }
 
     .sol-chart-head {
@@ -502,10 +495,10 @@
 
     .summary-title {
       font-family: var(--sans);
-      font-size: clamp(1.65rem, 2.4vw, 2.1rem);
-      font-weight: 700;
+      font-size: clamp(1.75rem, 2.5vw, 2.125rem);
+      font-weight: 600;
       line-height: 1.15;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.025em;
     }
 
     .summary-sub {
@@ -596,7 +589,7 @@
       display: inline-flex;
       background: var(--subtle);
       border: 1px solid var(--rule);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 2px;
     }
 
@@ -605,13 +598,13 @@
       z-index: 1;
       background: transparent;
       border: none;
-      padding: 0.36rem 0.75rem;
-      font-size: 0.8rem;
-      font-weight: 600;
+      padding: 6px 12px;
+      font-size: 0.8125rem;
+      font-weight: 500;
       color: var(--ink-2);
-      border-radius: 4px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: color 0.22s ease;
+      transition: color 0.18s var(--ease);
     }
     .seg button:hover { color: var(--ink); }
     .seg button.active { color: var(--ink); }
@@ -741,21 +734,21 @@
     .v-healthy {
       background: var(--emerald-soft);
       color: var(--emerald-dark);
-      border-color: rgba(16, 163, 117, 0.28);
+      border-color: var(--pill-border);
     }
-    .v-healthy .verdict-dot { background: var(--emerald); box-shadow: 0 0 6px rgba(16, 163, 117, 0.55); }
+    .v-healthy .verdict-dot { background: var(--emerald); }
     .v-watch {
       background: var(--amber-soft);
       color: var(--amber);
-      border-color: rgba(240, 164, 60, 0.3);
+      border-color: rgba(227, 160, 59, 0.28);
     }
-    .v-watch .verdict-dot { background: var(--amber); box-shadow: 0 0 6px rgba(240, 164, 60, 0.5); }
+    .v-watch .verdict-dot { background: var(--amber); }
     .v-risk {
       background: var(--crimson-soft);
       color: var(--crimson);
-      border-color: rgba(240, 100, 90, 0.3);
+      border-color: var(--risk-pill-border);
     }
-    .v-risk .verdict-dot { background: var(--crimson); box-shadow: 0 0 6px rgba(240, 100, 90, 0.55); }
+    .v-risk .verdict-dot { background: var(--crimson); }
 
     /* Subtle 10s Live Price Tick Flash Animations */
     @keyframes tickUp {
@@ -796,35 +789,22 @@
     .brief-sheet {
       background: var(--sheet-bg);
       border: 1px solid var(--rule);
-      border-radius: 4px;
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 2px 14px rgba(15, 31, 24, 0.05);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
     }
 
     .sheet-banner {
-      background:
-        radial-gradient(circle at 82% 18%, rgba(52, 211, 153, 0.24), transparent 44%),
-        radial-gradient(circle at 14% 88%, rgba(4, 38, 28, 0.55), transparent 52%),
-        linear-gradient(125deg, #063a2a 0%, #0b6e4f 54%, #0f8a64 100%);
+      background: var(--banner-bg);
       color: #ffffff;
-      padding: 2.25rem 3rem 2.15rem;
+      padding: 32px 48px 28px;
       position: relative;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       flex-wrap: wrap;
-      gap: 1.25rem;
+      gap: 20px;
       overflow: hidden;
-    }
-
-    .sheet-banner::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-      background-size: 20px 20px;
-      opacity: 0.32;
-      pointer-events: none;
     }
 
     .sheet-banner > * { position: relative; z-index: 2; }
@@ -836,22 +816,21 @@
       left: 118px;
       width: 0;
       height: 0;
-      border-left: 13px solid transparent;
-      border-right: 13px solid transparent;
-      border-bottom: 13px solid var(--sheet-bg);
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-bottom: 12px solid var(--sheet-bg);
       z-index: 3;
     }
 
     .sheet-banner-kicker {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      font-size: 0.71rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0;
       color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 0.4rem;
+      margin-bottom: 6px;
     }
 
     .sheet-banner-kicker::before {
@@ -860,32 +839,30 @@
       height: 6px;
       border-radius: 50%;
       background: #6ee7b7;
-      box-shadow: 0 0 8px #6ee7b7;
     }
 
     .sheet-banner-title {
       font-family: var(--sans);
-      font-size: 1.95rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.12;
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
     }
 
     .sheet-banner-meta {
-      margin-top: 0.55rem;
+      margin-top: 12px;
       display: flex;
-      gap: 0.55rem;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .banner-chip {
       font-size: 0.75rem;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.92);
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(8px);
-      padding: 0.22rem 0.65rem;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
       border-radius: 999px;
     }
 
@@ -893,11 +870,10 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       padding: 3px;
-      background: rgba(0, 0, 0, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 999px;
     }
 
@@ -1204,63 +1180,58 @@
     .drawer.open { transform: translateX(0); }
 
     .drawer-head {
-      padding: 1.35rem 1.5rem 1.25rem;
+      padding: 20px 24px;
       border-bottom: 1px solid var(--rule);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      background: linear-gradient(180deg, var(--emerald-soft) 0%, transparent 100%);
+      gap: 16px;
+      background: var(--surface);
     }
-    .drawer-head.risk-head {
-      background: linear-gradient(180deg, var(--crimson-soft) 0%, transparent 100%);
-    }
-    .drawer-head.watch-head {
-      background: linear-gradient(180deg, var(--amber-soft) 0%, transparent 100%);
-    }
+    .drawer-head.risk-head, .drawer-head.watch-head { background: var(--surface); }
 
     .drawer-head-left {
       display: flex;
       align-items: center;
-      gap: 0.95rem;
+      gap: 16px;
     }
 
     .health-ring-wrap {
       position: relative;
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       flex-shrink: 0;
     }
-    .health-ring-wrap svg { width: 54px; height: 54px; transform: rotate(-90deg); }
+    .health-ring-wrap svg { width: 52px; height: 52px; transform: rotate(-90deg); }
     .health-ring-val {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.76rem;
-      font-weight: 700;
+      font-size: 0.75rem;
+      font-weight: 600;
       color: var(--ink);
     }
 
     .drawer-meta-pills {
       display: flex;
-      gap: 0.38rem;
+      gap: 6px;
       flex-wrap: wrap;
-      margin-top: 0.32rem;
+      margin-top: 6px;
     }
     .d-meta-pill {
-      font-size: 0.71rem;
-      font-weight: 500;
+      font-size: 0.75rem;
+      font-weight: 400;
       color: var(--ink-2);
       background: var(--subtle);
       border: 1px solid var(--rule);
-      padding: 0.12rem 0.5rem;
-      border-radius: 999px;
+      padding: 2px 8px;
+      border-radius: 6px;
     }
 
     .drawer-body {
-      padding: 1.35rem 1.5rem 2.25rem;
+      padding: 20px 24px 32px;
       overflow-y: auto;
       flex: 1;
     }
@@ -1268,20 +1239,19 @@
     .d-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
     .d-cell {
       background: var(--paper);
       border: 1px solid var(--rule);
       border-radius: 10px;
-      padding: 0.85rem 0.95rem;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      padding: 12px 16px;
     }
-    .d-label { font-size: 0.72rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0.02em; text-transform: uppercase; }
-    .d-val { font-family: var(--mono); font-size: 1.06rem; font-weight: 700; margin-top: 0.28rem; color: var(--ink); }
-    .d-sub { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); margin-top: 0.12rem; }
+    .d-label { font-size: 0.75rem; font-weight: 500; color: var(--ink-3); letter-spacing: 0; }
+    .d-val { font-family: var(--mono); font-size: 1.0625rem; font-weight: 600; margin-top: 4px; color: var(--ink); }
+    .d-sub { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); margin-top: 2px; }
 
     .flow-track {
       height: 5px;
@@ -1410,7 +1380,7 @@
             <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.7"/>
             <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
           </svg>
-          <input id="pool-search" type="text" placeholder="Search ticker, mint, or pool…" aria-label="Search Solana pool or token" />
+          <input id="pool-search" type="text" placeholder="Search token or pool" aria-label="Search Solana pool or token" />
           <button type="submit" class="btn btn-primary" style="padding:0.3rem 0.65rem; font-size:0.78rem;">Go</button>
         </form>
         <button id="feed-pill" class="live-pill" onclick="toggleApiTray()" title="Configure CoinGecko API key or refresh source">Live feed</button>
@@ -1440,8 +1410,8 @@
   <main class="shell">
     <section class="summary-strip">
       <div>
-        <h1 class="summary-title">Solana liquidity in Naira.</h1>
-        <p class="summary-sub">On-chain pool risk &amp; multilingual briefs in Hausa, Pidgin, and English.</p>
+        <h1 class="summary-title">Solana liquidity in Naira</h1>
+        <p class="summary-sub">On-chain pool risk and daily briefs in Hausa, Pidgin, and English</p>
       </div>
       <div class="summary-right">
         <div class="sol-chart-box">
@@ -1523,7 +1493,7 @@
       <div class="brief-sheet">
         <div class="sheet-banner">
           <div>
-            <div class="sheet-banner-kicker">On-Chain Market Dispatch</div>
+            <div class="sheet-banner-kicker">On-chain market dispatch</div>
             <h2 class="sheet-banner-title">SolNaija Daily Brief</h2>
             <div id="banner-meta" class="sheet-banner-meta"></div>
           </div>
@@ -1580,7 +1550,7 @@
       <div class="drawer-head-left">
         <div id="d-ring" class="health-ring-wrap"></div>
         <div>
-          <h2 id="d-title" style="font-size:1.3rem; font-weight:700; letter-spacing:-0.02em; line-height:1.15;"></h2>
+          <h2 id="d-title" style="font-size:1.25rem; font-weight:600; letter-spacing:-0.015em; line-height:1.15;"></h2>
           <div id="d-sub" class="drawer-meta-pills"></div>
         </div>
       </div>
@@ -2379,22 +2349,22 @@
       document.getElementById("d-body").innerHTML = `
         <div class="d-grid">
           <div class="d-cell">
-            <div class="d-label">Token Price</div>
+            <div class="d-label">Token price</div>
             <div class="d-val">${p.formatted.price_ngn}</div>
             <div class="d-sub">${p.formatted.price_usd} <span class="${p.price_change_24h_pct >= 0 ? "pos" : "neg"}">(${p.formatted.change_24h})</span></div>
           </div>
           <div class="d-cell">
-            <div class="d-label">Pool Reserves</div>
+            <div class="d-label">Pool reserves</div>
             <div class="d-val">${p.formatted.reserve_ngn}</div>
             <div class="d-sub">${p.formatted.reserve_usd}</div>
           </div>
           <div class="d-cell">
-            <div class="d-label">24h Vol / Liq</div>
+            <div class="d-label">24h volume / liq</div>
             <div class="d-val ${p.vol_liq_ratio > 20 ? "neg" : ""}">${p.vol_liq_ratio}x</div>
             <div class="d-sub">${p.formatted.volume_24h_usd} vol</div>
           </div>
           <div class="d-cell">
-            <div class="d-label">24h Order Flow</div>
+            <div class="d-label">24h order flow</div>
             <div class="d-val">${(p.buys_24h + p.sells_24h).toLocaleString()}</div>
             <div class="d-sub">${p.buys_24h.toLocaleString()}B / ${p.sells_24h.toLocaleString()}S</div>
             <div class="flow-track"><div class="flow-fill" style="width:${p.buy_pressure_pct}%;"></div></div>
