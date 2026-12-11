@@ -308,21 +308,24 @@
   function buildHausaThread(summary) {
     const { market_fx: fx, highlights: h } = summary;
     const solSign = fx.sol_24h_change_pct >= 0 ? "+" : "";
+    const solUsdStr = Number(fx.sol_usd).toFixed(2);
+    const solNgnStr = `₦${Math.round(fx.sol_ngn).toLocaleString("en-US")}`;
+    const usdNgnStr = `₦${Math.round(fx.usd_ngn).toLocaleString("en-US")}`;
     const g = h.top_gainer;
     const l = h.top_liquid;
     const r = h.highest_risk;
 
     if (!g || !l || !r) {
       return [
-        clampPost(`Rahoton SolNaija: SOL = $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}). Babu tafkunan kasuwa da aka dawo da su yanzu.`)
+        clampPost(`Rahoton SolNaija: SOL = $${solUsdStr} (${solNgnStr}). Babu tafkunan kasuwa da aka dawo da su yanzu.`)
       ];
     }
 
     return [
-      clampPost(`1/5 Rahoton Kasuwar Solana na Yau (Hausa Boko):\nSOL: $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}) [${solSign}${fx.sol_24h_change_pct}%] | 1 USD ≈ ₦${Math.round(fx.usd_ngn)}\nMun duba tafkuna ${h.total_pools_scanned} a Solana; guda ${h.high_risk_count} suna da alamar haɗari (HIGH RISK).`),
-      clampPost(`2/5 Babban Mai Tashi (Top 24h Mover):\n${g.name} (${g.dex}): ${g.formatted.price_usd} (${g.formatted.price_ngn}) | ${g.formatted.change_24h}\nCinikin awa 24: ${g.formatted.volume_24h_usd} | Ajiyar tafki: ${g.formatted.reserve_usd} (${g.formatted.reserve_ngn}).`),
-      clampPost(`3/5 Tafki Mafi Ƙarfin Ajiya (Deepest Liquidity):\n${l.name} (${l.dex}) yana riƙe da ${l.formatted.reserve_usd} (${l.formatted.reserve_ngn}).\nMatsin saye: ${l.buy_pressure_pct}% | Zamewar $1k sell: ~${l.est_impact_1k_pct}% | Makin lafiya: ${l.health_score}/100.`),
-      clampPost(`4/5 Gargaɗin Haɗari (Long-Tail Risk Alert):\n${r.name} (${r.dex}) — Makin lafiya: ${r.health_score}/100 (${r.verdict}).\nAjiyar kuɗi: ${r.formatted.reserve_usd}, Vol/Liq: ${r.vol_liq_ratio}x, shekarun tafki: ${r.age_label}. Est. $1k sell impact: ~${r.est_impact_1k_pct}%. A yi hattara!`),
+      clampPost(`1/5 Rahoton Kasuwar Solana na Yau\nSOL: ${solNgnStr} ($${solUsdStr}, ${solSign}${fx.sol_24h_change_pct}%) · 1 USD ≈ ${usdNgnStr}\nMun duba tafkuna ${h.total_pools_scanned} a Solana; guda ${h.high_risk_count} suna da alamar haɗari (High Risk).`),
+      clampPost(`2/5 Babban Mai Tashi (24h Top Mover)\n${g.name} (${g.dex}): ${g.formatted.price_ngn} (${g.formatted.price_usd}) · ${g.formatted.change_24h}\nCinikin awa 24: ${g.formatted.volume_24h_usd} · Ajiyar tafki: ${g.formatted.reserve_ngn} (${g.formatted.reserve_usd}).`),
+      clampPost(`3/5 Tafki Mafi Ƙarfin Ajiya\n${l.name} (${l.dex}) yana riƙe da ${l.formatted.reserve_ngn} (${l.formatted.reserve_usd}).\nMatsin saye: ${l.buy_pressure_pct}% · Zamewar $1k sell: ~${l.est_impact_1k_pct}% · Makin lafiya: ${l.health_score}/100.`),
+      clampPost(`4/5 Gargaɗin Haɗari (Long-Tail Risk Alert)\n${r.name} (${r.dex}) — Makin lafiya: ${r.health_score}/100 (${r.verdict}).\nAjiya: ${r.formatted.reserve_usd} · Vol/Liq: ${r.vol_liq_ratio}x · Shekaru: ${r.age_label} · Est. $1k sell: ~${r.est_impact_1k_pct}%. A yi hattara!`),
       clampPost(`5/5 Bayanan on-chain kai tsaye daga @coingecko_api da lissafin Naira (₦) don masu cinikin Solana a Najeriya da Afirka ta Yamma.\nBa shawarar kuɗi ba ce (NFA) — duba zurfin ajiyar tafki kafin saye. @superteam`)
     ];
   }
@@ -330,21 +333,24 @@
   function buildPidginThread(summary) {
     const { market_fx: fx, highlights: h } = summary;
     const solSign = fx.sol_24h_change_pct >= 0 ? "+" : "";
+    const solUsdStr = Number(fx.sol_usd).toFixed(2);
+    const solNgnStr = `₦${Math.round(fx.sol_ngn).toLocaleString("en-US")}`;
+    const usdNgnStr = `₦${Math.round(fx.usd_ngn).toLocaleString("en-US")}`;
     const g = h.top_gainer;
     const l = h.top_liquid;
     const r = h.highest_risk;
 
     if (!g || !l || !r) {
       return [
-        clampPost(`SolNaija: SOL dey $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}). No pools loaded yet.`)
+        clampPost(`SolNaija: SOL dey $${solUsdStr} (${solNgnStr}). No pools loaded yet.`)
       ];
     }
 
     return [
-      clampPost(`1/5 Today Solana Long-Tail Tori (Naija Pidgin):\nSOL dey $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}) [${solSign}${fx.sol_24h_change_pct}%] | 1 USD ≈ ₦${Math.round(fx.usd_ngn)}.\nWe scan ${h.total_pools_scanned} Solana pools today — ${h.high_risk_count} carry red-flag risk. Shine your eye!`),
-      clampPost(`2/5 Token Wey Move Pass (24h Top Mover):\n${g.name} on ${g.dex}: ${g.formatted.price_usd} (${g.formatted.price_ngn}) | ${g.formatted.change_24h}\n24h Vol: ${g.formatted.volume_24h_usd} | Pool Liquidity: ${g.formatted.reserve_usd} (${g.formatted.reserve_ngn}).`),
-      clampPost(`3/5 Pool Wey Get Strong Ground (Deepest Liquidity):\n${l.name} (${l.dex}) hold ${l.formatted.reserve_usd} (${l.formatted.reserve_ngn}).\nBuyers pressure: ${l.buy_pressure_pct}% | Est. $1k sell impact: ~${l.est_impact_1k_pct}% | Score: ${l.health_score}/100.`),
-      clampPost(`4/5 No Go Enter Trap (Long-Tail Risk Watch):\n${r.name} (${r.dex}) score ${r.health_score}/100 (${r.verdict}).\nLiquidity na ${r.formatted.reserve_usd}, Vol/Liq: ${r.vol_liq_ratio}x, age: ${r.age_label}. Est. $1k sell impact: ~${r.est_impact_1k_pct}%. Trade sharp!`),
+      clampPost(`1/5 Today Solana Long-Tail Tori\nSOL dey ${solNgnStr} ($${solUsdStr}, ${solSign}${fx.sol_24h_change_pct}%) · 1 USD ≈ ${usdNgnStr}\nWe scan ${h.total_pools_scanned} Solana pools today — ${h.high_risk_count} carry red-flag risk. Shine your eye!`),
+      clampPost(`2/5 Token Wey Move Pass (24h Top Mover)\n${g.name} on ${g.dex}: ${g.formatted.price_ngn} (${g.formatted.price_usd}) · ${g.formatted.change_24h}\n24h Vol: ${g.formatted.volume_24h_usd} · Liquidity: ${g.formatted.reserve_ngn} (${g.formatted.reserve_usd}).`),
+      clampPost(`3/5 Pool Wey Get Strong Ground\n${l.name} (${l.dex}) hold ${l.formatted.reserve_ngn} (${l.formatted.reserve_usd}).\nBuyers pressure: ${l.buy_pressure_pct}% · Est. $1k sell: ~${l.est_impact_1k_pct}% · Score: ${l.health_score}/100.`),
+      clampPost(`4/5 No Go Enter Trap (Risk Watch)\n${r.name} (${r.dex}) — Score ${r.health_score}/100 (${r.verdict}).\nLiquidity: ${r.formatted.reserve_usd} · Vol/Liq: ${r.vol_liq_ratio}x · Age: ${r.age_label} · Est. $1k sell: ~${r.est_impact_1k_pct}%. Trade sharp!`),
       clampPost(`5/5 Live Solana on-chain data from @coingecko_api in Naira (₦) & USD — built for Naija & West Africa traders.\nNo be financial advice (NFA) — always check pool depth before you enter! @superteam`)
     ];
   }
@@ -352,21 +358,24 @@
   function buildEnglishThread(summary) {
     const { market_fx: fx, highlights: h } = summary;
     const solSign = fx.sol_24h_change_pct >= 0 ? "+" : "";
+    const solUsdStr = Number(fx.sol_usd).toFixed(2);
+    const solNgnStr = `₦${Math.round(fx.sol_ngn).toLocaleString("en-US")}`;
+    const usdNgnStr = `₦${Math.round(fx.usd_ngn).toLocaleString("en-US")}`;
     const g = h.top_gainer;
     const l = h.top_liquid;
     const r = h.highest_risk;
 
     if (!g || !l || !r) {
       return [
-        clampPost(`SolNaija: SOL is $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}). No pools available yet.`)
+        clampPost(`SolNaija: SOL is $${solUsdStr} (${solNgnStr}). No pools available yet.`)
       ];
     }
 
     return [
-      clampPost(`1/5 SolNaija — Daily Solana On-Chain Brief:\nSOL: $${fx.sol_usd} (${formatNgn(fx.sol_ngn)}) [${solSign}${fx.sol_24h_change_pct}%] | 1 USD ≈ ₦${Math.round(fx.usd_ngn)}\nScanned ${h.total_pools_scanned} Solana pools via CoinGecko On-Chain data; ${h.high_risk_count} flagged HIGH RISK.`),
-      clampPost(`2/5 Top 24h Mover:\n${g.name} (${g.dex}): ${g.formatted.price_usd} (${g.formatted.price_ngn}) | ${g.formatted.change_24h}\n24h Volume: ${g.formatted.volume_24h_usd} | Liquidity: ${g.formatted.reserve_usd} (${g.formatted.reserve_ngn}).`),
-      clampPost(`3/5 Deepest Pool Reserves:\n${l.name} (${l.dex}) holds ${l.formatted.reserve_usd} (${l.formatted.reserve_ngn}).\nBuy Pressure: ${l.buy_pressure_pct}% | Est. $1k sell impact: ~${l.est_impact_1k_pct}% | Health: ${l.health_score}/100.`),
-      clampPost(`4/5 Highest Long-Tail Risk Signal:\n${r.name} (${r.dex}) — Health ${r.health_score}/100 (${r.verdict}).\nReserves: ${r.formatted.reserve_usd}, Vol/Liq: ${r.vol_liq_ratio}x, age: ${r.age_label}. Est. $1k sell impact: ~${r.est_impact_1k_pct}%.`),
+      clampPost(`1/5 SolNaija Daily On-Chain Brief\nSOL: ${solNgnStr} ($${solUsdStr}, ${solSign}${fx.sol_24h_change_pct}%) · 1 USD ≈ ${usdNgnStr}\nScanned ${h.total_pools_scanned} Solana pools via CoinGecko On-Chain data; ${h.high_risk_count} flagged High Risk.`),
+      clampPost(`2/5 Top 24h Mover\n${g.name} (${g.dex}): ${g.formatted.price_ngn} (${g.formatted.price_usd}) · ${g.formatted.change_24h}\n24h Volume: ${g.formatted.volume_24h_usd} · Liquidity: ${g.formatted.reserve_ngn} (${g.formatted.reserve_usd}).`),
+      clampPost(`3/5 Deepest Pool Reserves\n${l.name} (${l.dex}) holds ${l.formatted.reserve_ngn} (${l.formatted.reserve_usd}).\nBuy Pressure: ${l.buy_pressure_pct}% · Est. $1k sell: ~${l.est_impact_1k_pct}% · Health: ${l.health_score}/100.`),
+      clampPost(`4/5 Highest Long-Tail Risk Signal\n${r.name} (${r.dex}) — Health ${r.health_score}/100 (${r.verdict}).\nReserves: ${r.formatted.reserve_usd} · Vol/Liq: ${r.vol_liq_ratio}x · Age: ${r.age_label} · Est. $1k sell: ~${r.est_impact_1k_pct}%.`),
       clampPost(`5/5 Powered by @coingecko_api on-chain Solana data with live NGN/USD conversion and deterministic Hausa Boko, Nigerian Pidgin & English market briefs. NFA. @superteam`)
     ];
   }
