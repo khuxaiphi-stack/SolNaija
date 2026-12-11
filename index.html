@@ -71,20 +71,21 @@
 
     ::view-transition-old(root),
     ::view-transition-new(root) {
-      animation-duration: 0.28s;
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      animation-duration: 0.55s;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      mix-blend-mode: normal;
     }
 
     html.theme-transition,
     html.theme-transition *,
     html.theme-transition *::before,
     html.theme-transition *::after {
-      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  fill 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  stroke 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      transition: background-color 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                  color 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                  border-color 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                  box-shadow 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                  fill 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                  stroke 0.55s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2588,7 +2589,7 @@
         root.classList.add("theme-transition");
         void root.offsetWidth; // Force style flush so every element transitions from frame 0
         clearTimeout(window.__themeTimer);
-        window.__themeTimer = setTimeout(() => root.classList.remove("theme-transition"), 320);
+        window.__themeTimer = setTimeout(() => root.classList.remove("theme-transition"), 600);
       }
       updateDom();
     }
