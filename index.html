@@ -1126,7 +1126,6 @@
             <button class="tl-pill-btn" onclick="exportJson()">export json</button>
             <span id="brief-toast" class="toast" aria-live="polite"></span>
           </div>
-          <span id="sheet-date"></span>
         </div>
       </div>
     </section>
@@ -1682,8 +1681,6 @@
         h.highest_risk ? `${h.highest_risk.name} · ${h.highest_risk.dex}\nHealth ${h.highest_risk.health_score}/100 · Vol/Liq ${h.highest_risk.vol_liq_ratio}x · Est. $1k sell: ~${h.highest_risk.est_impact_1k_pct}%` : "",
         `Data Source: CoinGecko On-Chain API\nDeterministic Templates · Zero LLM Hallucination`
       ];
-
-      document.getElementById("sheet-date").textContent = `Generated ${new Date(state.summary.generated_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
 
       if (state.briefMode === "compare") {
         langSeg.style.display = "none";
