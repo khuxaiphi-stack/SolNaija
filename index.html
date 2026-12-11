@@ -1386,7 +1386,7 @@
     function badge(p) {
       const cls = p.verdict === "HEALTHY" ? "v-healthy" : p.verdict === "WATCH" ? "v-watch" : "v-risk";
       const lbl = p.verdict === "HIGH_RISK" ? "HIGH RISK" : p.verdict;
-      return `<span class="verdict ${cls}">${lbl} ${p.health_score}</span>`;
+      return `<span class="verdict ${cls}">${lbl} ${p.health_score}%</span>`;
     }
 
     function applyData(snap, pillLabel, isSnap) {
