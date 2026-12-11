@@ -73,4 +73,25 @@ assert.strictEqual(analyzed.dex, "Raydium AMM");
 assert.strictEqual(analyzed.base_token_address, "TestMint111");
 assert.strictEqual(analyzed.buy_pressure_pct, 75);
 
-console.log("ALL SOLANA NAIJA PULSE BACKEND, NORMALIZER, EXIT-IMPACT & MULTILINGUAL TESTS PASSED!");
+// 7. Verify v2 normalizers: trillion NGN formatting, token security, trades, narratives
+const engine = require("../src/engine");
+assert.strictEqual(engine.formatNgn(1062750000000), "₦1.06T", "Expected trillion NGN formatting");
+const sec = engine.normalizeTokenSecurity(
+  { data: { attributes: { gt_score: 84.2, gt_verified: true, gt_score_details: { pool: 77, transaction: 100, creation: 100, info: 100, holders: 94 }, holders: { count: 32895, distribution_percentage: { top_10: "16.4", "11_20": "6.9", "21_40": "9.8", rest: "66.8" } } } } },
+  { data: { attributes: { holders: [{ rank: 1, address: "A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq", label: "LP", percentage: "6.44", value: "207800" }] } } },
+  1368.47
+);
+assert.strictEqual(sec.gt_score, 84);
+assert.strictEqual(sec.gt_verified, true);
+assert.strictEqual(sec.distribution.top_10, 16.4);
+assert.strictEqual(sec.top_holders.length, 1);
+
+const trades = engine.normalizePoolTrades({ data: [{ attributes: { kind: "buy", volume_in_usd: "1250", price_to_in_usd: "0.004", tx_from_address: "FHpc12345678907wCT", block_timestamp: new Date().toISOString() } }] }, 1368.47);
+assert.strictEqual(trades.length, 1);
+assert.strictEqual(trades[0].kind, "buy");
+
+const narr = engine.normalizeSolanaNarratives([{ id: "solana-meme-coins", market_cap_change_24h: 4.56, market_cap: 9000000000 }]);
+assert.strictEqual(narr.length, 1);
+assert.strictEqual(narr[0].change_24h, 4.6);
+
+console.log("ALL SOLNAIJA V2 ENGINE, SECURITY, TRADES, NARRATIVES & MULTILINGUAL TESTS PASSED!");

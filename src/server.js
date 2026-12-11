@@ -8,7 +8,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { fetchLiveCoinGeckoSnapshot, loadBundledSnapshot, lookupSolanaTokenOrPool } = require("./coingecko-client");
-const { summarizeMarket, buildAllReports, analyzePool, buildSinglePoolAlert } = require("./engine");
+const { summarizeMarket, buildAllReports, analyzePool, buildSinglePoolAlert, normalizeTokenSecurity, normalizePoolTrades, normalizeSolanaNarratives } = require("./engine");
 
 const ROOT_DIR = path.join(__dirname, "..");
 const PORT = Number(process.env.PORT || 3000);
@@ -84,8 +84,8 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/" || pathname === "/index.html") {
       return serveStatic(res, "index.html", "text/html; charset=utf-8");
     }
-    if (pathname === "/src/engine.js") {
-      return serveStatic(res, "src/engine.js", "application/javascript; charset=utf-8");
+    if (pathname === "/src/engine.js" || pathname === "/src/chart.js" || pathname === "/src/share-card.js" || pathname === "/src/diagnostics.js") {
+      return serveStatic(res, pathname.slice(1), "application/javascript; charset=utf-8");
     }
     if (pathname === "/data/solana_snapshot.json") {
       return serveStatic(res, "data/solana_snapshot.json", "application/json; charset=utf-8");
@@ -143,6 +143,63 @@ const server = http.createServer(async (req, res) => {
       const candles = list.map(([ts, o, h, l, c, v]) => ({ ts, o, h, l, c, v }));
       candleCache[tf] = { ts: now, candles };
       return sendJson(res, 200, { tf, candles });
+    }
+    if (pathname === "/api/pool-candles") {
+      const addr = (urlObj.searchParams.get("address") || "").trim();
+      const tf = ["15m", "1h", "4h"].includes(urlObj.searchParams.get("tf")) ? urlObj.searchParams.get("tf") : "15m";
+      if (!addr) return sendJson(res, 400, { error: "Missing address" });
+      const apiKey = process.env.COINGECKO_API_KEY || "";
+      const usePro = Boolean(apiKey && (process.env.COINGECKO_PLAN || "pro") === "pro");
+      const base = usePro ? "https://pro-api.coingecko.com/api/v3/onchain" : "https://api.geckoterminal.com/api/v2";
+      const headers = usePro ? { "x-cg-pro-api-key": apiKey, accept: "application/json" } : { accept: "application/json" };
+      const ep = tf === "15m"
+        ? `networks/solana/pools/${encodeURIComponent(addr)}/ohlcv/minute?aggregate=15&limit=36`
+        : tf === "1h"
+        ? `networks/solana/pools/${encodeURIComponent(addr)}/ohlcv/hour?aggregate=1&limit=36`
+        : `networks/solana/pools/${encodeURIComponent(addr)}/ohlcv/hour?aggregate=4&limit=36`;
+      const r = await fetch(`${base}/${ep}`, { headers });
+      if (!r.ok) return sendJson(res, r.status, { error: `Upstream HTTP ${r.status}` });
+      const j = await r.json();
+      const candles = (j?.data?.attributes?.ohlcv_list || []).slice().reverse().map(([ts, o, h, l, c, v]) => ({ ts, o, h, l, c, v }));
+      return sendJson(res, 200, { address: addr, tf, candles });
+    }
+    if (pathname === "/api/token-security") {
+      const mint = (urlObj.searchParams.get("mint") || "").trim();
+      if (!mint) return sendJson(res, 400, { error: "Missing mint" });
+      const pulse = await getPulsePayload(false);
+      const usdNgn = pulse.summary.market_fx.usd_ngn || 1368.47;
+      const apiKey = process.env.COINGECKO_API_KEY || "";
+      const usePro = Boolean(apiKey && (process.env.COINGECKO_PLAN || "pro") === "pro");
+      const base = usePro ? "https://pro-api.coingecko.com/api/v3/onchain" : "https://api.geckoterminal.com/api/v2";
+      const headers = usePro ? { "x-cg-pro-api-key": apiKey, accept: "application/json" } : { accept: "application/json" };
+      const reqs = [fetch(`${base}/networks/solana/tokens/${encodeURIComponent(mint)}/info`, { headers }).then((r) => (r.ok ? r.json() : null))];
+      if (usePro) {
+        reqs.push(fetch(`${base}/networks/solana/tokens/${encodeURIComponent(mint)}/top_holders?holders=10`, { headers }).then((r) => (r.ok ? r.json() : null)));
+      }
+      const [infoJson, holdersJson] = await Promise.all(reqs);
+      return sendJson(res, 200, normalizeTokenSecurity(infoJson, holdersJson || null, usdNgn));
+    }
+    if (pathname === "/api/pool-trades") {
+      const addr = (urlObj.searchParams.get("address") || "").trim();
+      if (!addr) return sendJson(res, 400, { error: "Missing address" });
+      const pulse = await getPulsePayload(false);
+      const usdNgn = pulse.summary.market_fx.usd_ngn || 1368.47;
+      const apiKey = process.env.COINGECKO_API_KEY || "";
+      const usePro = Boolean(apiKey && (process.env.COINGECKO_PLAN || "pro") === "pro");
+      const base = usePro ? "https://pro-api.coingecko.com/api/v3/onchain" : "https://api.geckoterminal.com/api/v2";
+      const headers = usePro ? { "x-cg-pro-api-key": apiKey, accept: "application/json" } : { accept: "application/json" };
+      const r = await fetch(`${base}/networks/solana/pools/${encodeURIComponent(addr)}/trades`, { headers });
+      if (!r.ok) return sendJson(res, r.status, { error: `Upstream HTTP ${r.status}` });
+      return sendJson(res, 200, { trades: normalizePoolTrades(await r.json(), usdNgn) });
+    }
+    if (pathname === "/api/narratives") {
+      const apiKey = process.env.COINGECKO_API_KEY || "";
+      const usePro = Boolean(apiKey && (process.env.COINGECKO_PLAN || "pro") === "pro");
+      const url = usePro ? "https://pro-api.coingecko.com/api/v3/coins/categories?order=market_cap_desc" : "https://api.coingecko.com/api/v3/coins/categories?order=market_cap_desc";
+      const headers = usePro ? { "x-cg-pro-api-key": apiKey, accept: "application/json" } : { accept: "application/json" };
+      const r = await fetch(url, { headers });
+      if (!r.ok) return sendJson(res, r.status, { narratives: [] });
+      return sendJson(res, 200, { narratives: normalizeSolanaNarratives(await r.json()) });
     }
     if (pathname === "/api/lookup") {
       const q = urlObj.searchParams.get("q") || "";

@@ -385,6 +385,121 @@
     ];
   }
 
+  function normalizeTokenSecurity(infoJson, topHoldersJson, usdNgnRate = 1368.47) {
+    const attr = infoJson?.data?.attributes || {};
+    const dist = attr.holders?.distribution_percentage || {};
+    const parsePct = (v) => {
+      const n = parseFloat(v);
+      return Number.isFinite(n) ? Number(n.toFixed(1)) : null;
+    };
+    const scoreRaw = parseFloat(attr.gt_score);
+    const gtScore = Number.isFinite(scoreRaw) ? Math.round(scoreRaw) : null;
+    const det = attr.gt_score_details || {};
+    const scoreDetails = {
+      pool: Number.isFinite(Number(det.pool)) ? Math.round(Number(det.pool)) : null,
+      transaction: Number.isFinite(Number(det.transaction)) ? Math.round(Number(det.transaction)) : null,
+      creation: Number.isFinite(Number(det.creation)) ? Math.round(Number(det.creation)) : null,
+      info: Number.isFinite(Number(det.info)) ? Math.round(Number(det.info)) : null,
+      holders: Number.isFinite(Number(det.holders)) ? Math.round(Number(det.holders)) : null
+    };
+
+    const rawHolders = topHoldersJson?.data?.attributes?.holders || [];
+    const topHolders = rawHolders.slice(0, 8).map((h, i) => {
+      const addr = String(h.address || "");
+      const pct = parseFloat(h.percentage);
+      const valUsd = parseFloat(h.value);
+      const pnlPct = parseFloat(h.unrealized_pnl_percentage);
+      return {
+        rank: Number(h.rank || i + 1),
+        address: addr,
+        short_address: addr.length > 10 ? `${addr.slice(0, 4)}…${addr.slice(-4)}` : addr,
+        label: h.label || null,
+        percentage: Number.isFinite(pct) ? Number(pct.toFixed(2)) : 0,
+        value_usd: Number.isFinite(valUsd) ? valUsd : 0,
+        formatted_usd: formatUsd(Number.isFinite(valUsd) ? valUsd : 0),
+        formatted_ngn: formatNgn((Number.isFinite(valUsd) ? valUsd : 0) * usdNgnRate),
+        unrealized_pnl_pct: Number.isFinite(pnlPct) ? Number(pnlPct.toFixed(1)) : null
+      };
+    });
+
+    const rawImg = attr.image?.small || attr.image_url || "";
+    const imageUrl = rawImg && /^https?:\/\//i.test(rawImg) && !rawImg.includes("missing.png") ? rawImg : "";
+
+    return {
+      gt_score: gtScore,
+      gt_verified: Boolean(attr.gt_verified),
+      score_details: scoreDetails,
+      holder_count: Number.isFinite(Number(attr.holders?.count)) ? Number(attr.holders.count) : null,
+      distribution: {
+        top_10: parsePct(dist.top_10),
+        h_11_20: parsePct(dist["11_20"]),
+        h_21_40: parsePct(dist["21_40"]),
+        rest: parsePct(dist.rest)
+      },
+      websites: Array.isArray(attr.websites) ? attr.websites.filter((u) => /^https?:\/\//i.test(u)).slice(0, 2) : [],
+      twitter_handle: attr.twitter_handle || null,
+      telegram_handle: attr.telegram_handle || null,
+      categories: Array.isArray(attr.categories) ? attr.categories.slice(0, 4) : [],
+      image_url: imageUrl,
+      top_holders: topHolders,
+      has_pro_holders: topHolders.length > 0
+    };
+  }
+
+  function normalizePoolTrades(tradesJson, usdNgnRate = 1368.47) {
+    const rows = Array.isArray(tradesJson?.data) ? tradesJson.data : [];
+    const nowMs = Date.now();
+    return rows.slice(0, 15).map((item) => {
+      const a = item?.attributes || {};
+      const kind = String(a.kind || "buy").toLowerCase() === "sell" ? "sell" : "buy";
+      const volUsd = parseFloat(a.volume_in_usd || "0") || 0;
+      const priceUsd = parseFloat(kind === "buy" ? a.price_to_in_usd : a.price_from_in_usd) || parseFloat(a.price_to_in_usd || a.price_from_in_usd || "0") || 0;
+      const tsMs = a.block_timestamp ? new Date(a.block_timestamp).getTime() : nowMs;
+      const secAgo = Math.max(1, Math.round((nowMs - tsMs) / 1000));
+      const ageLabel = secAgo < 60 ? `${secAgo}s` : secAgo < 3600 ? `${Math.round(secAgo / 60)}m` : `${Math.round(secAgo / 3600)}h`;
+      const maker = String(a.tx_from_address || "");
+      return {
+        kind,
+        volume_usd: volUsd,
+        formatted_usd: formatUsd(volUsd),
+        formatted_ngn: formatNgn(volUsd * usdNgnRate),
+        price_usd: priceUsd,
+        formatted_price_usd: formatUsd(priceUsd),
+        formatted_price_ngn: formatNgn(priceUsd * usdNgnRate),
+        maker_short: maker.length > 8 ? `${maker.slice(0, 4)}…${maker.slice(-4)}` : maker || "—",
+        tx_hash: a.tx_hash || "",
+        age_label: ageLabel
+      };
+    });
+  }
+
+  function normalizeSolanaNarratives(categoriesJson) {
+    const list = Array.isArray(categoriesJson) ? categoriesJson : [];
+    const targets = [
+      { id: "solana-ecosystem", label: "Solana" },
+      { id: "solana-meme-coins", label: "Solana Meme" },
+      { id: "depin", label: "DePIN" },
+      { id: "artificial-intelligence", label: "AI Agents" },
+      { id: "real-world-assets-rwa", label: "RWA" }
+    ];
+    const byId = new Map(list.map((c) => [c.id, c]));
+    const out = [];
+    for (const t of targets) {
+      const c = byId.get(t.id);
+      if (!c) continue;
+      const ch = Number(c.market_cap_change_24h);
+      if (!Number.isFinite(ch)) continue;
+      out.push({
+        id: t.id,
+        label: t.label,
+        change_24h: Number(ch.toFixed(1)),
+        market_cap_usd: Number(c.market_cap) || 0,
+        formatted_mcap: formatUsd(Number(c.market_cap) || 0)
+      });
+    }
+    return out;
+  }
+
   function buildAllReports(summary) {
     return {
       ha: { language: "Hausa (Boko Orthography)", thread: buildHausaThread(summary) },
@@ -400,6 +515,9 @@
     clampPost,
     estimateExitImpact,
     normalizeGeckoPool,
+    normalizeTokenSecurity,
+    normalizePoolTrades,
+    normalizeSolanaNarratives,
     analyzePool,
     summarizeMarket,
     buildSinglePoolAlert,

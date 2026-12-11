@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: solnaija
+    runtime: node
+    plan: free
+    buildCommand: "echo 'Zero-dependency Node build'"
+    startCommand: "node src/server.js"
+    healthCheckPath: "/api/health"
+    envVars:
+      - key: COINGECKO_PLAN
+        value: pro
+      - key: COINGECKO_API_KEY
+        sync: false

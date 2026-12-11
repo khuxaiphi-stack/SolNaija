@@ -11,16 +11,16 @@
 
 ## Screenshots
 
-### 1. Live Solana Liquidity Screener & SOL/NGN Candlestick Chart (Night Mode)
+### 1. Live Solana Liquidity Screener, Sector Narratives & SOL/NGN Terminal (Night Mode)
 ![SolNaija Pools Night Mode](assets/screenshot-pools-dark.png)
 
-### 2. Interactive Pool Inspector & Naira Exit-Slippage Simulator
-![SolNaija Pool Inspector Drawer](assets/screenshot-inspector.png)
+### 2. Tabbed Pool Inspector — Overview & Exact Naira/USD Exit-Slippage Simulator
+![SolNaija Pool Inspector Overview](assets/screenshot-inspector.png)
 
-### 3. On-Chain Pool Ledger (Light Mode)
-![SolNaija Pools Light Mode](assets/screenshot-pools-light.png)
+### 3. CoinGecko GT Security Score, Holder Concentration & Analyst Top Whale Wallets
+![SolNaija Token Security and Whales](assets/screenshot-security.png)
 
-### 4. Daily Brief — Parallel Multilingual Timeline (Hausa, Nigerian Pidgin & English)
+### 4. Daily Brief — Multilingual Editorial Timeline & PNG Share Cards (Hausa, Pidgin & English)
 ![SolNaija Daily Brief Timeline](assets/screenshot-daily-brief.png)
 
 ---
@@ -30,14 +30,18 @@
 CoinGecko API data powers every figure, chart, health score, and automated dispatch in SolNaija:
 
 - **Live Spot & Naira FX (`GET /simple/price?ids=solana,usd-coin&vs_currencies=usd,ngn&include_24hr_change=true`):** Fetches real-time `SOL/USD`, `SOL/NGN`, `USD/NGN`, and 24h percentage change so Nigerian traders see native Naira valuations across all pools.
-- **Solana Trending & New On-Chain Pools (`GET /onchain/networks/solana/trending_pools` & `GET /onchain/networks/solana/new_pools`):** Streams active long-tail pools across Solana DEXes (`PumpSwap`, `Pump.fun`, `Raydium`, `Orca`, `Meteora`) with reserve USD depth, 24h volume, buy/sell transaction counts, unique traders, and pool creation timestamps.
-- **Live SOL Candlestick OHLCV (`GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}`):** Powers the interactive `1m`, `2h`, `4h`, and `1D` SOL candlestick chart directly above the spot price strip, with 60-second caching and Naira/USD currency sync.
-- **On-Demand Token & Pool Lookup (`GET /onchain/networks/solana/pools/{address}`, `/tokens/{mint}/pools`, `/search/pools?network=solana`):** Lets any user paste a Solana ticker, mint, or pool address to run an instant liquidity audit and translated risk card.
-- **3-Tier Privacy-First Key Resolution:**
-  1. **CoinGecko Analyst / Pro API (`pro-api.coingecko.com/api/v3`):** Uses `COINGECKO_API_KEY` server-side via `src/server.js` (`.env`, never exposed to the browser) or optional browser-only `localStorage` entry.
-  2. **Zero-Key Live Mode (Default for Hosted Demo):** Uses CoinGecko's public `simple/price` endpoint + GeckoTerminal (by CoinGecko) public on-chain endpoints so judges can test the live app immediately with no key required.
+- **Paginated Solana Pools & Logos (`GET /onchain/networks/solana/{trending_pools,new_pools}?include=dex,base_token&page=1..10`):** Streams up to 200+ active long-tail pools across Solana DEXes (`PumpSwap`, `Pump.fun`, `Raydium`, `Orca`, `Meteora`) with token avatars, reserve USD depth, 24h volume, buy/sell order flow, and pool creation timestamps.
+- **Real-Time Pro WebSocket Streaming (`wss://stream.coingecko.com/v1`):** Subscribes to `CGSimplePrice` (`solana`) and `OnchainSimpleTokenPrice` (active Solana base tokens) when a CoinGecko Analyst / Pro key is configured, updating prices, 24h deltas, and the live `SOL/NGN` candle on a calm, non-destructive 2-second heartbeat.
+- **DEXScreener-Style Candlestick & Volume OHLCV (`GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}`):** Powers both the top `SOL/NGN` terminal (`1m | 2h | 4h | 1D`) and per-pool candlestick + volume charts (`15m | 1h | 4h`) inside the Pool Inspector with interactive hover crosshair and live price pills.
+- **Token Security & Whale Holder Concentration (`GET /onchain/networks/solana/tokens/{mint}/info` + Analyst `/top_holders`):** Displays CoinGecko's `GT Security Score` (`Pool / Tx / Age / Info / Holders`), verified status, total holder count, `Top 10 / 11–20 / 21–40 / Rest` supply concentration bar, and Analyst Pro Top Whale Wallets with LP tags & Naira holdings.
+- **Live Pool Trade Tape (`GET /onchain/networks/solana/pools/{pool}/trades`):** Streams recent Buy/Sell swaps sized in Naira and USD inside the Pool Inspector's **Chart & Trades** tab.
+- **Solana Narrative Rotation (`GET /coins/categories`):** Surfaces live 24h market-cap momentum across Solana Ecosystem, Solana Meme, DePIN, AI Agents, and RWA sectors.
+- **On-Demand Lookup (`GET /onchain/networks/solana/pools/{address}`, `/tokens/{mint}/pools`, `/search/pools?network=solana`):** Paste any Solana ticker, mint, or pool address for an instant liquidity audit, PNG share card, and translated risk alert.
+- **3-Tier Privacy-First Key Resolution & 1-Click Serverless Deploy:**
+  1. **Server-Side Pro Proxy (`src/server.js`, `netlify.toml` + `netlify/functions/api.js`, or `render.yaml`):** Keeps `COINGECKO_API_KEY` strictly in server environment variables (never in Git or browser DevTools). The frontend auto-detects `/api/health` on Netlify, Render, or `localhost` and automatically unlocks Pro mode for all visitors.
+  2. **Zero-Key Static Live Mode (GitHub Pages Default):** Uses CoinGecko public `simple/price` + GeckoTerminal (by CoinGecko) public on-chain endpoints so judges can test immediately with zero setup, plus optional browser-only `localStorage` Pro key entry.
   3. **Offline Fallback:** Real Dec 11, 2026 captured Solana pool snapshot (`data/solana_snapshot.json`).
-- **Attribution:** Powered by [CoinGecko API](https://www.coingecko.com/en/api), attributed directly in the application footer and generated X threads (`@coingecko_api`).
+- **Attribution:** Powered by [CoinGecko API](https://www.coingecko.com/en/api), attributed directly in the footer, generated X threads (`@coingecko_api`), and exported `1200×630` PNG share cards.
 
 ---
 
@@ -75,12 +79,23 @@ npm test
 npm run generate
 ```
 
-### Local REST API Endpoints (`npm start`)
-- `GET /api/health` — Server status & `.env` API key status
-- `GET /api/pulse` — Live screened Solana pools, NGN/USD FX, and multilingual briefs (45s cache)
-- `GET /api/sol-candles?tf=1m|2h|4h|1d` — Live SOL/USDC OHLCV candles (60s cache)
+### Local & Serverless REST API Endpoints (`npm start` / Netlify / Render)
+- `GET /api/health` — Server status & private `.env` API key status (auto-detected by frontend)
+- `GET /api/pulse?page=1..10` — Live screened Solana pools, NGN/USD FX, and multilingual briefs
+- `GET /api/sol-candles?tf=1m|2h|4h|1d` — Live SOL/USDC OHLCV candles + volume
+- `GET /api/pool-candles?address=<pool>&tf=15m|1h|4h` — Per-pool OHLCV candles + volume
+- `GET /api/token-security?mint=<mint>` — CoinGecko GT Security Score, holder distribution & Analyst top whale wallets
+- `GET /api/pool-trades?address=<pool>` — Recent on-chain Buy/Sell swap tape
+- `GET /api/narratives` — Solana sector 24h market-cap momentum
 - `GET /api/lookup?q=<mint|pool|ticker>` — Live Solana token or pool audit + translated risk cards
 - `GET /api/brief?lang=ha|pcm|en` — 5-post X thread in Hausa, Nigerian Pidgin, or English
+
+### 1-Click Server-Side Pro Proxy Deployment (Optional)
+- **Netlify (Recommended — zero cold-start sleep):** Import `https://github.com/khuxaiphi-stack/SolNaija` into Netlify (`netlify.toml` and `netlify/functions/api.js` are preconfigured) and set `COINGECKO_API_KEY` + `COINGECKO_PLAN=pro` in **Site Settings → Environment Variables**.
+- **Render:** Connect the repo using the included `render.yaml` Blueprint and enter `COINGECKO_API_KEY` privately during setup.
+
+### Built-In Runtime Diagnostics (`Ctrl + Shift + D` or `?debug=1`)
+Press `Ctrl + Shift + D` (or append `?debug=1`) to open the developer Diagnostics overlay with live endpoint latency traces, WebSocket frame telemetry, runtime error count, a 7-point **`Run Self-Audit`** suite, and a **`break-ui` Worst-Case Stress Fixture** toggle.
 
 ---
 

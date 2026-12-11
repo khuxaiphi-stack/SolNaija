@@ -1545,6 +1545,155 @@
     }
     .risk-list li.ok { background: var(--emerald-soft); border-left-color: var(--emerald); }
 
+    /* Narrative Rotation Strip (Solana Sectors) */
+    .narrative-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .narrative-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .narrative-chip .nd { font-weight: 600; }
+
+    /* Drawer 3-Tab Switcher & Sub-Panels */
+    .drawer-tabs-wrap {
+      padding: 12px 24px 0;
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface);
+    }
+    .drawer-tabs {
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .drawer-tabs button { flex: 1; text-align: center; }
+    .drawer-pane { display: none; }
+    .drawer-pane.active { display: block; animation: viewFadeIn 0.2s var(--ease); }
+
+    /* Per-Pool Chart Box & Trade Tape */
+    .pool-chart-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 12px 14px 8px;
+      margin-bottom: 16px;
+    }
+    .trade-tape {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .trade-tape-head {
+      display: grid;
+      grid-template-columns: 52px 1fr 96px 40px;
+      gap: 8px;
+      padding: 8px 12px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-3);
+      border-bottom: 1px solid var(--rule);
+    }
+    .trade-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 96px 40px;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+    .trade-row:last-child { border-bottom: none; }
+    .trade-tag {
+      display: inline-flex;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .trade-tag.buy { background: var(--emerald-soft); color: var(--emerald-dark); }
+    .trade-tag.sell { background: var(--crimson-soft); color: var(--crimson); }
+
+    /* Security & Whales Panel */
+    .sec-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .dist-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--subtle);
+      margin: 10px 0 8px;
+      gap: 2px;
+    }
+    .dist-seg-1 { background: var(--crimson); }
+    .dist-seg-2 { background: var(--amber); }
+    .dist-seg-3 { background: var(--ink-3); }
+    .dist-seg-4 { background: var(--emerald); }
+    .dist-legend {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .score-bars {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .score-mini {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .score-mini-lbl { display: block; font-size: 0.67rem; color: var(--ink-3); }
+    .score-mini-val { display: block; font-size: 0.82rem; font-weight: 600; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .whale-row {
+      display: grid;
+      grid-template-columns: 24px 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .whale-row:last-child { border-bottom: none; }
+    .whale-label {
+      display: inline-block;
+      font-size: 0.68rem;
+      color: var(--emerald-dark);
+      background: var(--emerald-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+
     footer {
       margin-top: 3rem;
       padding-top: 1.2rem;
@@ -1614,6 +1763,7 @@
       <div>
         <h1 class="summary-title">Solana liquidity in Naira</h1>
         <p class="summary-sub">On-chain pool risk and daily briefs in Hausa, Pidgin, and English</p>
+        <div id="narrative-strip" class="narrative-strip" aria-label="Solana sector 24h momentum"></div>
       </div>
       <div class="summary-right">
         <div class="sol-chart-box">
@@ -1740,6 +1890,10 @@
               <svg class="ui-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.46 2h2.11l-4.61 5.27L15.38 14h-4.24l-3.32-4.35L4.02 14H1.9l4.93-5.64L1.62 2h4.35l3 3.97L12.46 2zm-.74 10.78h1.17L5.32 3.16H4.07l7.65 9.62z"/></svg>
               post 1 on X
             </a>
+            <button class="tl-pill-btn" onclick="downloadBriefPng()" style="display:inline-flex;align-items:center;gap:0.38rem;">
+              <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.25" y="2.75" width="11.5" height="10.5" rx="2" stroke="currentColor" stroke-width="1.45"/><circle cx="5.75" cy="6.25" r="1.15" fill="currentColor"/><path d="M2.75 11.25l3-3 2.5 2.25 2-1.75 3 2.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              save png card
+            </button>
             <button class="tl-pill-btn" onclick="exportJson()" style="display:inline-flex;align-items:center;gap:0.38rem;">
               <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.75v7.5m0 0l-2.75-2.75M8 10.25l2.75-2.75M3 12.75h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               export json
@@ -1773,12 +1927,26 @@
         </svg>
       </button>
     </div>
+    <div class="drawer-tabs-wrap">
+      <div class="seg drawer-tabs" id="drawer-tabs" role="tablist" aria-label="Inspector sections">
+        <button class="active" id="dtab-overview" onclick="setDrawerTab('overview')">Overview</button>
+        <button id="dtab-chart" onclick="setDrawerTab('chart')">Chart &amp; Trades</button>
+        <button id="dtab-security" onclick="setDrawerTab('security')">Security &amp; Whales</button>
+      </div>
+    </div>
     <div id="d-body" class="drawer-body"></div>
   </aside>
 
   <script src="./src/engine.js"></script>
+  <script src="./src/chart.js"></script>
+  <script src="./src/share-card.js"></script>
+  <script src="./src/diagnostics.js"></script>
   <script>
     const Engine = window.SolanaNaijaEngine;
+    const ChartMod = window.SolNaijaChart;
+    const ShareCard = window.SolNaijaShareCard;
+    const Diag = window.SolNaijaDiagnostics;
+    const tracedFetch = (label, url, opts) => (Diag ? Diag.tracedFetch(label, url, opts) : fetch(url, opts));
 
     const FALLBACK_SNAPSHOT = {
       generated_at: "2026-12-11T15:39:00Z",
@@ -1815,6 +1983,15 @@
       solCandles: [],
       chartHoverIdx: null,
       page: 1,
+      drawerTab: "overview",
+      poolTf: "15m",
+      poolCandlesCache: {},
+      poolHoverIdx: null,
+      poolTradesCache: {},
+      tokenSecurityCache: {},
+      narratives: [],
+      hasBackendProxy: false,
+      serverProEnabled: false,
       candleCache: {},
       candleAbort: null,
       prevPrices: {},
@@ -1933,13 +2110,9 @@
     function handleChartHover(ev) {
       const svg = document.getElementById("sol-chart-svg");
       const candles = state.solCandles;
-      if (!svg || !candles.length) return;
-      const rect = svg.getBoundingClientRect();
-      if (!rect.width) return;
-      const relX = ((ev.clientX - rect.left) / rect.width) * 460;
-      const padL = 6, padR = 62, plotW = 460 - padL - padR;
-      const idx = Math.max(0, Math.min(candles.length - 1, Math.floor(((relX - padL) / plotW) * candles.length)));
-      if (state.chartHoverIdx !== idx) {
+      if (!svg || !candles.length || !ChartMod) return;
+      const idx = ChartMod.candleIndexFromEvent(ev, svg, candles.length, 460, 6, 64);
+      if (idx !== null && state.chartHoverIdx !== idx) {
         state.chartHoverIdx = idx;
         renderSolChart();
       }
@@ -1954,108 +2127,19 @@
 
     function renderSolChart() {
       const svg = document.getElementById("sol-chart-svg");
-      const candles = state.solCandles;
-      if (!svg || !candles.length) return;
-
-      const W = 460, H = 148;
-      const padL = 6, padR = 62, padT = 10, padB = 18;
-      const plotW = W - padL - padR;
-      const totalH = H - padT - padB;
-      const priceH = totalH * 0.78;
-      const volH = totalH * 0.2;
-      const volBottom = padT + totalH;
-
-      let minP = Infinity, maxP = -Infinity, maxV = 0;
-      for (const c of candles) {
-        if (c.l < minP) minP = c.l;
-        if (c.h > maxP) maxP = c.h;
-        if ((c.v || 0) > maxV) maxV = c.v || 0;
-      }
-      if (maxP <= minP) { maxP = minP * 1.002; minP = minP * 0.998; }
-      const pPad = (maxP - minP) * 0.06;
-      const loP = minP - pPad, hiP = maxP + pPad;
-      const range = hiP - loP;
-      const yOf = (val) => padT + ((hiP - val) / range) * priceH;
-
-      const step = plotW / candles.length;
-      const bodyW = Math.max(3, Math.min(9, step * 0.64));
-
-      const gridColor = "var(--chart-grid)";
-      const labelColor = "var(--ink-3)";
-      const upColor = "var(--candle-up)";
-      const downColor = "var(--candle-down)";
-      const font = "Inter, -apple-system, BlinkMacSystemFont, sans-serif";
-
-      let out = "";
-
-      // Horizontal dashed price gridlines (4 levels)
-      for (let g = 0; g < 4; g++) {
-        const val = hiP - (range * g) / 3;
-        const y = yOf(val).toFixed(1);
-        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-width="1" stroke-dasharray="2 3" />`;
-        out += `<text x="${W - padR + 6}" y="${(Number(y) + 3).toFixed(1)}" fill="${labelColor}" font-size="8.5" font-family="${font}">${fmtChartPrice(val)}</text>`;
-      }
-
-      // Vertical time gridlines + bottom X-axis timestamps
-      const xTicks = [0, Math.floor(candles.length * 0.33), Math.floor(candles.length * 0.66), candles.length - 1];
-      const seenX = new Set();
-      for (const idx of xTicks) {
-        if (idx < 0 || idx >= candles.length || seenX.has(idx)) continue;
-        seenX.add(idx);
-        const cx = (padL + idx * step + step / 2).toFixed(1);
-        out += `<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${volBottom}" stroke="${gridColor}" stroke-width="1" stroke-dasharray="2 3" />`;
-        const anchor = idx === 0 ? "start" : idx === candles.length - 1 ? "end" : "middle";
-        out += `<text x="${cx}" y="${H - 4}" text-anchor="${anchor}" fill="${labelColor}" font-size="8" font-family="${font}">${fmtChartTime(candles[idx].ts)}</text>`;
-      }
-
-      // Volume histogram bars + Candlesticks
-      candles.forEach((c, i) => {
-        const cx = padL + i * step + step / 2;
-        const up = c.c >= c.o;
-        const col = up ? upColor : downColor;
-        const isHover = state.chartHoverIdx === i;
-
-        if (maxV > 0 && c.v > 0) {
-          const vh = Math.max(1.5, (c.v / maxV) * volH);
-          out += `<rect x="${(cx - bodyW / 2).toFixed(1)}" y="${(volBottom - vh).toFixed(1)}" width="${bodyW.toFixed(1)}" height="${vh.toFixed(1)}" rx="0.8" fill="${col}" fill-opacity="${isHover ? 0.55 : 0.24}" />`;
-        }
-
-        const yH = yOf(c.h).toFixed(1);
-        const yL = yOf(c.l).toFixed(1);
-        const yTop = yOf(Math.max(c.o, c.c)).toFixed(1);
-        const yBot = yOf(Math.min(c.o, c.c)).toFixed(1);
-        const h = Math.max(1.8, Number(yBot) - Number(yTop)).toFixed(1);
-
-        out += `<line x1="${cx.toFixed(1)}" y1="${yH}" x2="${cx.toFixed(1)}" y2="${yL}" stroke="${col}" stroke-width="${isHover ? 1.6 : 1.2}" />`;
-        out += `<rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yTop}" width="${bodyW.toFixed(1)}" height="${h}" rx="1" fill="${col}" fill-opacity="${isHover ? 1 : 0.92}" />`;
+      const ohlcEl = document.getElementById("sol-chart-ohlc");
+      if (!svg || !state.solCandles.length || !ChartMod) return;
+      ChartMod.renderCandles({
+        svg,
+        ohlcEl,
+        candles: state.solCandles,
+        pairLabel: state.currency === "ngn" ? "SOL/NGN" : "SOL/USD",
+        tf: state.solTf,
+        hoverIdx: state.chartHoverIdx,
+        formatPrice: fmtChartPrice,
+        width: 460,
+        height: 148
       });
-
-      // DEXScreener-style live current price dashed line + right Y-axis price pill
-      const last = candles[candles.length - 1];
-      const liveUp = last.c >= last.o;
-      const liveCol = liveUp ? upColor : downColor;
-      const liveY = Math.max(padT + 6, Math.min(padT + priceH - 6, yOf(last.c)));
-      out += `<line x1="${padL}" y1="${liveY.toFixed(1)}" x2="${W - padR}" y2="${liveY.toFixed(1)}" stroke="${liveCol}" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.75" />`;
-      out += `<rect x="${W - padR + 2}" y="${(liveY - 7).toFixed(1)}" width="${padR - 4}" height="14" rx="3" fill="${liveCol}" />`;
-      out += `<text x="${W - padR + 6}" y="${(liveY + 3).toFixed(1)}" fill="#ffffff" font-size="8.2" font-weight="600" font-family="${font}">${fmtChartPrice(last.c)}</text>`;
-
-      // Interactive hover crosshair + floating price/time tags
-      const activeIdx = state.chartHoverIdx;
-      if (activeIdx !== null && candles[activeIdx]) {
-        const hc = candles[activeIdx];
-        const hx = padL + activeIdx * step + step / 2;
-        const hy = Math.max(padT + 6, Math.min(padT + priceH - 6, yOf(hc.c)));
-        out += `<line x1="${hx.toFixed(1)}" y1="${padT}" x2="${hx.toFixed(1)}" y2="${volBottom}" stroke="var(--ink-3)" stroke-width="0.9" stroke-dasharray="2 2" />`;
-        out += `<line x1="${padL}" y1="${hy.toFixed(1)}" x2="${W - padR}" y2="${hy.toFixed(1)}" stroke="var(--ink-3)" stroke-width="0.9" stroke-dasharray="2 2" />`;
-        out += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="2.6" fill="var(--ink)" />`;
-        out += `<rect x="${W - padR + 2}" y="${(hy - 7).toFixed(1)}" width="${padR - 4}" height="14" rx="3" fill="var(--ink)" />`;
-        out += `<text x="${W - padR + 6}" y="${(hy + 3).toFixed(1)}" fill="var(--surface)" font-size="8.2" font-weight="600" font-family="${font}">${fmtChartPrice(hc.c)}</text>`;
-        setOhlcHeader(hc);
-      } else {
-        setOhlcHeader(last);
-      }
-
-      svg.innerHTML = out;
     }
 
     function esc(s) {
@@ -2450,12 +2534,12 @@
       const key = document.getElementById("cg-key").value.trim();
 
       try {
-        if (location.hostname === "localhost" && !key) {
+        if (state.hasBackendProxy && !key) {
           try {
-            const r = await fetch(`/api/pulse${force ? "?refresh=1" : ""}`);
+            const r = await tracedFetch("proxy:/api/pulse", `/api/pulse?page=${state.page || 1}${force ? "&refresh=1" : ""}`);
             if (r.ok) {
               const d = await r.json();
-              applyData({ ...d.summary, trending_pools: d.summary.trending, new_pools: d.summary.new_pools }, d.apiKeyConfigured ? "Live · Pro Proxy" : "Live · CoinGecko", false, silent);
+              applyData({ ...d.summary, trending_pools: d.summary.trending, new_pools: d.summary.new_pools }, d.proEnabled ? "Live · Pro Proxy" : "Live · CoinGecko", false, silent);
               return;
             }
           } catch (_) {}
@@ -2612,7 +2696,6 @@
           <span class="stat-val neg">${h.high_risk_count} / ${h.total_pools_scanned}</span>
         </div>
       `;
-      requestAnimationFrame(() => syncPill(document.querySelector("#d-body .seg"), false));
     }
 
     function handleAvatarError(img, fallbackUrl, sym) {
@@ -2930,10 +3013,341 @@
     function openDrawer(p) {
       state.selectedPool = p;
       state.simSellUsd = 1000;
-      renderTable();
+      state.drawerTab = "overview";
+      state.poolHoverIdx = null;
+      state.renderedDrawerPool = "";
+      renderTable(true);
       renderDrawer();
       document.getElementById("backdrop").classList.add("open");
       document.getElementById("drawer").classList.add("open");
+      setDrawerTab("overview", false);
+      // Warm pool-specific chart, trades & security asynchronously
+      fetchPoolChartAndTrades(p);
+      fetchTokenSecurity(p);
+    }
+
+    function setDrawerTab(tab, animate = true) {
+      state.drawerTab = tab;
+      ["overview", "chart", "security"].forEach((k) => {
+        document.getElementById("dtab-" + k)?.classList.toggle("active", k === tab);
+        document.getElementById("dpane-" + k)?.classList.toggle("active", k === tab);
+      });
+      syncPill(document.getElementById("drawer-tabs"), animate);
+      if (tab === "chart" && state.selectedPool) {
+        renderPoolChartPanel(state.selectedPool);
+        renderPoolTradesPanel(state.selectedPool);
+      } else if (tab === "security" && state.selectedPool) {
+        renderTokenSecurityPanel(state.selectedPool);
+      }
+    }
+
+    function setPoolTimeframe(tf) {
+      state.poolTf = tf;
+      state.poolHoverIdx = null;
+      ["15m", "1h", "4h"].forEach((k) => document.getElementById("ptf-" + k)?.classList.toggle("active", k === tf));
+      syncPill(document.getElementById("pool-tf-group"), true);
+      if (state.selectedPool) fetchPoolChartAndTrades(state.selectedPool, true);
+    }
+
+    function fmtPoolChartPrice(usdVal) {
+      const fx = state.summary?.market_fx?.usd_ngn || 1368.47;
+      return state.currency === "ngn" ? Engine.formatNgn(usdVal * fx) : Engine.formatUsd(usdVal);
+    }
+
+    function handlePoolChartHover(ev) {
+      const p = state.selectedPool;
+      if (!p || !ChartMod) return;
+      const cacheKey = `${p.address}_${state.poolTf}`;
+      const candles = state.poolCandlesCache[cacheKey]?.candles || [];
+      const svg = document.getElementById("pool-chart-svg");
+      const idx = ChartMod.candleIndexFromEvent(ev, svg, candles.length, 420, 6, 64);
+      if (idx !== null && state.poolHoverIdx !== idx) {
+        state.poolHoverIdx = idx;
+        renderPoolChartPanel(p);
+      }
+    }
+
+    function clearPoolChartHover() {
+      if (state.poolHoverIdx !== null) {
+        state.poolHoverIdx = null;
+        if (state.selectedPool) renderPoolChartPanel(state.selectedPool);
+      }
+    }
+
+    function renderPoolChartPanel(p) {
+      const svg = document.getElementById("pool-chart-svg");
+      const ohlcEl = document.getElementById("pool-chart-ohlc");
+      if (!svg || !p || !ChartMod) return;
+      const cacheKey = `${p.address}_${state.poolTf}`;
+      const entry = state.poolCandlesCache[cacheKey];
+      if (!entry || !entry.candles?.length) {
+        if (ohlcEl) ohlcEl.textContent = entry?.error ? `Chart unavailable (${entry.error})` : `Loading ${p.name} candles…`;
+        return;
+      }
+      ChartMod.renderCandles({
+        svg,
+        ohlcEl,
+        candles: entry.candles,
+        pairLabel: p.symbol || p.name,
+        tf: state.poolTf,
+        hoverIdx: state.poolHoverIdx,
+        formatPrice: fmtPoolChartPrice,
+        width: 420,
+        height: 156
+      });
+    }
+
+    function renderPoolTradesPanel(p) {
+      const box = document.getElementById("pool-trades-list");
+      if (!box || !p) return;
+      const entry = state.poolTradesCache[p.address];
+      if (!entry) {
+        box.innerHTML = `<div style="padding:16px;text-align:center;color:var(--ink-3);font-size:0.78rem;">Loading recent on-chain trades…</div>`;
+        return;
+      }
+      if (!entry.trades?.length) {
+        box.innerHTML = `<div style="padding:16px;text-align:center;color:var(--ink-3);font-size:0.78rem;">No recent swap records returned for this pool.</div>`;
+        return;
+      }
+      const isNgn = state.currency === "ngn";
+      box.innerHTML = entry.trades.slice(0, 10).map((t) => `
+        <div class="trade-row">
+          <span class="trade-tag ${t.kind}">${t.kind === "buy" ? "Buy" : "Sell"}</span>
+          <span class="mono" style="font-weight:500;">${isNgn ? t.formatted_ngn : t.formatted_usd} <span style="color:var(--ink-3);font-size:0.7rem;">(${isNgn ? t.formatted_usd : t.formatted_ngn})</span></span>
+          <span class="mono" style="color:var(--ink-2);text-align:right;">${esc(t.maker_short)}</span>
+          <span class="mono" style="color:var(--ink-3);text-align:right;">${t.age_label}</span>
+        </div>
+      `).join("");
+    }
+
+    async function fetchPoolChartAndTrades(p, forceChart = false) {
+      if (!p?.address) return;
+      const plan = document.getElementById("cg-plan")?.value;
+      const key = document.getElementById("cg-key")?.value?.trim();
+      const usePro = Boolean(key && plan === "pro");
+      const base = usePro ? "https://pro-api.coingecko.com/api/v3/onchain" : "https://api.geckoterminal.com/api/v2";
+      const headers = usePro ? { "x-cg-pro-api-key": key, accept: "application/json" } : { accept: "application/json" };
+      const fx = state.summary?.market_fx?.usd_ngn || 1368.47;
+
+      const cacheKey = `${p.address}_${state.poolTf}`;
+      const cachedC = state.poolCandlesCache[cacheKey];
+      if (forceChart || !cachedC || Date.now() - cachedC.ts > 60000) {
+        try {
+          let candles = [];
+          if (state.hasBackendProxy && !key) {
+            const r = await tracedFetch("proxy:pool-candles", `/api/pool-candles?address=${encodeURIComponent(p.address)}&tf=${state.poolTf}`);
+            if (r.ok) candles = (await r.json()).candles || [];
+          } else {
+            const ep = state.poolTf === "15m"
+              ? `networks/solana/pools/${encodeURIComponent(p.address)}/ohlcv/minute?aggregate=15&limit=36`
+              : state.poolTf === "1h"
+              ? `networks/solana/pools/${encodeURIComponent(p.address)}/ohlcv/hour?aggregate=1&limit=36`
+              : `networks/solana/pools/${encodeURIComponent(p.address)}/ohlcv/hour?aggregate=4&limit=36`;
+            const r = await tracedFetch("cg:pool-candles", `${base}/${ep}`, { headers });
+            if (r.ok) {
+              const j = await r.json();
+              candles = (j?.data?.attributes?.ohlcv_list || []).slice().reverse().map(([ts, o, h, l, c, v]) => ({ ts, o, h, l, c, v }));
+            }
+          }
+          state.poolCandlesCache[cacheKey] = { ts: Date.now(), candles };
+        } catch (err) {
+          state.poolCandlesCache[cacheKey] = { ts: Date.now(), candles: [], error: err.message };
+        }
+        if (state.selectedPool?.address === p.address) renderPoolChartPanel(p);
+      }
+
+      const cachedT = state.poolTradesCache[p.address];
+      if (!cachedT || Date.now() - cachedT.ts > 20000) {
+        try {
+          let trades = [];
+          if (state.hasBackendProxy && !key) {
+            const r = await tracedFetch("proxy:pool-trades", `/api/pool-trades?address=${encodeURIComponent(p.address)}&fx=${fx}`);
+            if (r.ok) trades = (await r.json()).trades || [];
+          } else {
+            const r = await tracedFetch("cg:pool-trades", `${base}/networks/solana/pools/${encodeURIComponent(p.address)}/trades`, { headers });
+            if (r.ok) trades = Engine.normalizePoolTrades(await r.json(), fx);
+          }
+          state.poolTradesCache[p.address] = { ts: Date.now(), trades };
+        } catch (_) {
+          state.poolTradesCache[p.address] = { ts: Date.now(), trades: [] };
+        }
+        if (state.selectedPool?.address === p.address) renderPoolTradesPanel(p);
+      }
+    }
+
+    function renderTokenSecurityPanel(p) {
+      const box = document.getElementById("dpane-security");
+      if (!box || !p) return;
+      const mint = p.base_token_address;
+      if (!mint) {
+        box.innerHTML = `<div class="sec-card" style="color:var(--ink-2);font-size:0.82rem;">Token mint address unavailable for this pool.</div>`;
+        return;
+      }
+      const sec = state.tokenSecurityCache[mint];
+      if (!sec) {
+        box.innerHTML = `<div class="sec-card" style="color:var(--ink-3);font-size:0.82rem;">Loading CoinGecko token security &amp; holder distribution…</div>`;
+        return;
+      }
+      const d = sec.distribution || {};
+      const t10 = d.top_10 ?? 0, t20 = d.h_11_20 ?? 0, t40 = d.h_21_40 ?? 0, rest = d.rest ?? 0;
+      const det = sec.score_details || {};
+      const whalesHtml = sec.has_pro_holders
+        ? sec.top_holders.slice(0, 6).map((w) => `
+            <div class="whale-row">
+              <span class="mono" style="color:var(--ink-3);">#${w.rank}</span>
+              <span class="mono" style="overflow:hidden;text-overflow:ellipsis;">${esc(w.short_address)}${w.label ? `<span class="whale-label">${esc(w.label)}</span>` : ""}</span>
+              <span class="mono" style="font-weight:600;">${w.percentage}%</span>
+              <span class="mono" style="color:var(--ink-2);">${state.currency === "ngn" ? w.formatted_ngn : w.formatted_usd}</span>
+            </div>
+          `).join("")
+        : `<div style="font-size:0.78rem;color:var(--ink-3);line-height:1.5;">Individual whale wallet breakdown &amp; unrealized PnL require a CoinGecko Analyst / Pro API key (via the top-right feed tray or server proxy).</div>`;
+
+      const links = [];
+      if (sec.websites?.[0]) links.push(`<a class="copy-pill-btn" href="${esc(sec.websites[0])}" target="_blank" rel="noopener">Website</a>`);
+      if (sec.twitter_handle) links.push(`<a class="copy-pill-btn" href="https://x.com/${encodeURIComponent(sec.twitter_handle)}" target="_blank" rel="noopener">@${esc(sec.twitter_handle)}</a>`);
+
+      box.innerHTML = `
+        <div class="sec-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div class="d-label">CoinGecko GT Security Score</div>
+              <div class="d-val" style="font-size:1.35rem;">${sec.gt_score != null ? `${sec.gt_score} / 100` : "—"}</div>
+            </div>
+            <span class="verdict ${sec.gt_verified ? "v-healthy" : "v-watch"}">
+              <span class="verdict-dot"></span>
+              <span>${sec.gt_verified ? "Verified" : "Unverified"}</span>
+            </span>
+          </div>
+          <div class="score-bars">
+            <div class="score-mini"><span class="score-mini-lbl">Pool</span><span class="score-mini-val">${det.pool ?? "—"}</span></div>
+            <div class="score-mini"><span class="score-mini-lbl">Tx</span><span class="score-mini-val">${det.transaction ?? "—"}</span></div>
+            <div class="score-mini"><span class="score-mini-lbl">Age</span><span class="score-mini-val">${det.creation ?? "—"}</span></div>
+            <div class="score-mini"><span class="score-mini-lbl">Info</span><span class="score-mini-val">${det.info ?? "—"}</span></div>
+            <div class="score-mini"><span class="score-mini-lbl">Holders</span><span class="score-mini-val">${det.holders ?? "—"}</span></div>
+          </div>
+          ${links.length ? `<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">${links.join("")}</div>` : ""}
+        </div>
+
+        <div class="sec-card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <strong style="font-size:0.84rem;">Holder concentration</strong>
+            <span class="mono" style="font-size:0.76rem;color:var(--ink-2);">${sec.holder_count != null ? `${sec.holder_count.toLocaleString()} holders` : "—"}</span>
+          </div>
+          ${d.top_10 != null ? `
+            <div class="dist-bar" title="Top 10: ${t10}% · 11-20: ${t20}% · 21-40: ${t40}% · Rest: ${rest}%">
+              <div class="dist-seg-1" style="width:${t10}%;"></div>
+              <div class="dist-seg-2" style="width:${t20}%;"></div>
+              <div class="dist-seg-3" style="width:${t40}%;"></div>
+              <div class="dist-seg-4" style="width:${rest}%;"></div>
+            </div>
+            <div class="dist-legend">
+              <div><strong class="${t10 > 45 ? "neg" : ""}">${t10}%</strong><br/>Top 10</div>
+              <div><strong>${t20}%</strong><br/>11–20</div>
+              <div><strong>${t40}%</strong><br/>21–40</div>
+              <div><strong class="pos">${rest}%</strong><br/>Rest</div>
+            </div>
+          ` : `<div style="font-size:0.78rem;color:var(--ink-3);margin-top:8px;">Holder distribution not indexed for this token yet.</div>`}
+        </div>
+
+        <div class="sec-card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+            <strong style="font-size:0.84rem;">Top whale wallets</strong>
+            <span style="font-size:0.72rem;color:var(--ink-3);">CoinGecko Analyst</span>
+          </div>
+          ${whalesHtml}
+        </div>
+      `;
+    }
+
+    async function fetchTokenSecurity(p) {
+      const mint = p?.base_token_address;
+      if (!mint) return;
+      const cached = state.tokenSecurityCache[mint];
+      if (cached && Date.now() - cached._ts < 60000) return;
+
+      const plan = document.getElementById("cg-plan")?.value;
+      const key = document.getElementById("cg-key")?.value?.trim();
+      const usePro = Boolean(key && plan === "pro");
+      const fx = state.summary?.market_fx?.usd_ngn || 1368.47;
+
+      try {
+        let sec;
+        if (state.hasBackendProxy && !key) {
+          const r = await tracedFetch("proxy:token-security", `/api/token-security?mint=${encodeURIComponent(mint)}&fx=${fx}`);
+          if (r.ok) sec = await r.json();
+        } else {
+          const base = usePro ? "https://pro-api.coingecko.com/api/v3/onchain" : "https://api.geckoterminal.com/api/v2";
+          const headers = usePro ? { "x-cg-pro-api-key": key, accept: "application/json" } : { accept: "application/json" };
+          const reqs = [
+            tracedFetch("cg:token-info", `${base}/networks/solana/tokens/${encodeURIComponent(mint)}/info`, { headers }).then((r) => (r.ok ? r.json() : null))
+          ];
+          if (usePro) {
+            reqs.push(
+              tracedFetch("cg:top-holders", `${base}/networks/solana/tokens/${encodeURIComponent(mint)}/top_holders?holders=10`, { headers }).then((r) => (r.ok ? r.json() : null))
+            );
+          }
+          const [infoJson, holdersJson] = await Promise.all(reqs);
+          sec = Engine.normalizeTokenSecurity(infoJson, holdersJson || null, fx);
+        }
+        if (sec) {
+          sec._ts = Date.now();
+          state.tokenSecurityCache[mint] = sec;
+          if (state.selectedPool?.address === p.address && state.drawerTab === "security") {
+            renderTokenSecurityPanel(p);
+          }
+        }
+      } catch (_) {}
+    }
+
+    function renderNarratives() {
+      const el = document.getElementById("narrative-strip");
+      if (!el) return;
+      if (!state.narratives?.length) { el.innerHTML = ""; return; }
+      el.innerHTML = state.narratives.map((n) => `
+        <span class="narrative-chip" title="${esc(n.label)} 24h market cap change (${n.formatted_mcap})">
+          <span>${esc(n.label)}</span>
+          <span class="nd ${n.change_24h >= 0 ? "pos" : "neg"}">${n.change_24h >= 0 ? "+" : ""}${n.change_24h}%</span>
+        </span>
+      `).join("");
+    }
+
+    async function fetchNarratives() {
+      const plan = document.getElementById("cg-plan")?.value;
+      const key = document.getElementById("cg-key")?.value?.trim();
+      const usePro = Boolean(key && plan === "pro");
+      try {
+        let narratives = [];
+        if (state.hasBackendProxy && !key) {
+          const r = await tracedFetch("proxy:narratives", "/api/narratives");
+          if (r.ok) narratives = (await r.json()).narratives || [];
+        } else {
+          const url = usePro
+            ? "https://pro-api.coingecko.com/api/v3/coins/categories?order=market_cap_desc"
+            : "https://api.coingecko.com/api/v3/coins/categories?order=market_cap_desc";
+          const headers = usePro ? { "x-cg-pro-api-key": key, accept: "application/json" } : { accept: "application/json" };
+          const r = await tracedFetch("cg:narratives", url, { headers });
+          if (r.ok) narratives = Engine.normalizeSolanaNarratives(await r.json());
+        }
+        if (narratives.length) {
+          state.narratives = narratives;
+          renderNarratives();
+        }
+      } catch (_) {}
+    }
+
+    function downloadPoolPng() {
+      if (!state.selectedPool || !ShareCard) return;
+      const sec = state.tokenSecurityCache[state.selectedPool.base_token_address] || null;
+      ShareCard.downloadPoolCard(state.selectedPool, state.lang, sec);
+      const t = document.getElementById("d-toast");
+      if (t) { t.textContent = "Audit PNG saved"; setTimeout(() => { t.textContent = ""; }, 2200); }
+    }
+
+    function downloadBriefPng() {
+      if (!state.summary || !ShareCard) return;
+      ShareCard.downloadBriefCard(state.summary, state.lang);
+      const t = document.getElementById("brief-toast");
+      if (t) { t.textContent = "Daily Brief PNG saved"; setTimeout(() => { t.textContent = ""; }, 2200); }
     }
 
     function closeDrawer() {
@@ -3094,6 +3508,7 @@
       state.renderedDrawerLang = state.lang;
 
       document.getElementById("d-body").innerHTML = `
+        <div id="dpane-overview" class="drawer-pane ${state.drawerTab === "overview" ? "active" : ""}">
         <div class="d-grid">
           <div class="d-cell">
             <div class="d-label">Token price</div>
@@ -3191,10 +3606,16 @@
           <div id="d-alert-takeaway" class="alert-takeaway">${esc(alertSummary)}</div>
           <div class="alert-footer">
             <span id="d-alert-len">${alertText.length} / 280 chars</span>
-            <button class="copy-pill-btn" onclick="copyPoolAlert()">
-              <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.25" y="5.25" width="7.5" height="8" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 5.25V3.85c0-.66-.54-1.2-1.2-1.2H3.95c-.66 0-1.2.54-1.2 1.2v6.1c0 .66.54 1.2 1.2 1.2h1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              Copy alert
-            </button>
+            <div style="display:flex;gap:6px;">
+              <button class="copy-pill-btn" onclick="downloadPoolPng()">
+                <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.25" y="2.75" width="11.5" height="10.5" rx="2" stroke="currentColor" stroke-width="1.45"/><circle cx="5.75" cy="6.25" r="1.15" fill="currentColor"/><path d="M2.75 11.25l3-3 2.5 2.25 2-1.75 3 2.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Save PNG
+              </button>
+              <button class="copy-pill-btn" onclick="copyPoolAlert()">
+                <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.25" y="5.25" width="7.5" height="8" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 5.25V3.85c0-.66-.54-1.2-1.2-1.2H3.95c-.66 0-1.2.54-1.2 1.2v6.1c0 .66.54 1.2 1.2 1.2h1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Copy alert
+              </button>
+            </div>
           </div>
         </div>
         <div id="d-toast" class="toast" style="margin-bottom:0.75rem;"></div>
@@ -3241,8 +3662,46 @@
               </svg>
             </a>` : ""}
         </div>
+        </div>
+
+        <div id="dpane-chart" class="drawer-pane ${state.drawerTab === "chart" ? "active" : ""}">
+          <div class="pool-chart-card">
+            <div class="sol-chart-head">
+              <span id="pool-chart-ohlc" class="sol-chart-ohlc">Loading ${esc(p.name)} candles…</span>
+              <div class="tf-group" id="pool-tf-group" role="tablist" aria-label="Pool candle timeframe">
+                <button class="tf-btn ${state.poolTf === "15m" ? "active" : ""}" id="ptf-15m" onclick="setPoolTimeframe('15m')">15m</button>
+                <button class="tf-btn ${state.poolTf === "1h" ? "active" : ""}" id="ptf-1h" onclick="setPoolTimeframe('1h')">1h</button>
+                <button class="tf-btn ${state.poolTf === "4h" ? "active" : ""}" id="ptf-4h" onclick="setPoolTimeframe('4h')">4h</button>
+              </div>
+            </div>
+            <svg id="pool-chart-svg" class="sol-chart-svg" style="height:156px;" viewBox="0 0 420 156" preserveAspectRatio="none"
+              onmousemove="handlePoolChartHover(event)" onmouseleave="clearPoolChartHover()"></svg>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+            <strong style="font-size:0.84rem;">Recent on-chain trades</strong>
+            <span style="font-size:0.72rem;color:var(--ink-3);">CoinGecko On-Chain</span>
+          </div>
+          <div class="trade-tape">
+            <div class="trade-tape-head">
+              <span>Side</span>
+              <span>Size</span>
+              <span style="text-align:right;">Wallet</span>
+              <span style="text-align:right;">Age</span>
+            </div>
+            <div id="pool-trades-list"></div>
+          </div>
+        </div>
+
+        <div id="dpane-security" class="drawer-pane ${state.drawerTab === "security" ? "active" : ""}"></div>
       `;
-      requestAnimationFrame(() => syncPill(document.querySelector("#d-body .seg"), false));
+      requestAnimationFrame(() => {
+        syncPill(document.querySelector("#d-body .seg"), false);
+        syncPill(document.getElementById("drawer-tabs"), false);
+        syncPill(document.getElementById("pool-tf-group"), false);
+      });
+      if (state.drawerTab === "chart") { renderPoolChartPanel(p); renderPoolTradesPanel(p); }
+      if (state.drawerTab === "security") renderTokenSecurityPanel(p);
     }
 
     function syncPill(container, animate = true) {
@@ -3380,9 +3839,38 @@
     if (savedPlan) document.getElementById("cg-plan").value = savedPlan;
     if (savedKey) document.getElementById("cg-key").value = savedKey;
 
+    async function detectBackendProxy() {
+      if (location.protocol !== "http:" && location.protocol !== "https:") return;
+      try {
+        const r = await tracedFetch("proxy:/api/health", "/api/health");
+        if (r.ok) {
+          const d = await r.json();
+          if (d?.ok) {
+            state.hasBackendProxy = true;
+            state.serverProEnabled = Boolean(d.proEnabled || d.apiKeyConfigured);
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (Diag) {
+      Diag.init({
+        onFixture: (mode, snap) => {
+          if (mode === "live") {
+            refreshMarketData(true, false);
+          } else if (snap) {
+            applyData(snap, mode === "worst" ? "Stress Fixture" : "Empty Fixture", true, false);
+          }
+        }
+      });
+    }
+
     applyData(FALLBACK_SNAPSHOT, "Syncing…", false, false);
-    refreshMarketData(false, false);
-    fetchSolCandles("1m");
+    detectBackendProxy().then(() => {
+      refreshMarketData(false, false);
+      fetchSolCandles("1m");
+      fetchNarratives();
+    });
     requestAnimationFrame(() => syncAllPills(false));
     window.addEventListener("resize", () => syncAllPills(false));
 
