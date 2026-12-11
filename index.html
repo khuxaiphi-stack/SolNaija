@@ -1127,7 +1127,98 @@
 
     .toast { font-size: 0.78rem; color: var(--emerald); font-weight: 600; }
 
-    /* Drawer Alert Card Styles (Restored & Theme-Aware) */
+    /* Drawer Shareable Audit Alert Card */
+    .alert-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .alert-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .alert-kicker {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-3);
+      margin-bottom: 2px;
+    }
+    .alert-pair {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .alert-dex {
+      font-weight: 400;
+      color: var(--ink-2);
+      font-size: 0.8rem;
+      margin-left: 6px;
+    }
+    .alert-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    .alert-stat-lbl {
+      display: block;
+      font-size: 0.69rem;
+      color: var(--ink-3);
+      margin-bottom: 2px;
+    }
+    .alert-stat-val {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .alert-stat-sub {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--ink-2);
+      margin-top: 1px;
+    }
+    .alert-takeaway {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .alert-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.73rem;
+      color: var(--ink-3);
+    }
+    .copy-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease), color 0.16s var(--ease);
+    }
+    .copy-pill-btn:hover { border-color: var(--emerald); color: var(--emerald-dark); }
     .post-card {
       background: var(--paper);
       border: 1px solid var(--rule);
@@ -2694,6 +2785,16 @@
 
       const presets = [100, 1000, 5000, 10000];
 
+      const alertKicker = state.lang === "ha" ? "Binciken Tafki" : state.lang === "pcm" ? "Pool Check" : "Pool audit";
+      const alertSummary = p.flag_explanations.length
+        ? (p.flag_explanations[0][state.lang] || p.flag_explanations[0].en)
+        : (state.lang === "ha"
+          ? "Ajiyar kuɗi da ciniki suna da daidaito a yanzu."
+          : state.lang === "pcm"
+          ? "Pool liquidity and trades look balanced right now."
+          : "Pool reserves and order flow look balanced.");
+      const cleanDex = String(p.dex || "").replace(/[()]/g, "").trim();
+
       // Non-destructive in-place update when the same pool & language are already mounted
       // so live WebSocket/Pro ticks NEVER interrupt dragging the exit-slippage slider
       if (state.renderedDrawerPool === p.address && state.renderedDrawerLang === state.lang && document.getElementById("sim-range")) {
@@ -2711,7 +2812,14 @@
         const barEl = document.getElementById("d-flow-bar");
         if (barEl) barEl.style.width = `${p.buy_pressure_pct}%`;
         setHtml("d-risk-list", flagsHtml);
-        setTxt("d-alert-body", alertText);
+        setHtml("d-alert-badge", badge(p));
+        setTxt("d-alert-p-val", p.formatted.price_usd);
+        setHtml("d-alert-p-sub", `${p.formatted.price_ngn} <span class="${p.price_change_24h_pct >= 0 ? "pos" : "neg"}">${p.formatted.change_24h}</span>`);
+        setTxt("d-alert-l-val", p.formatted.reserve_usd);
+        setTxt("d-alert-l-sub", p.formatted.reserve_ngn);
+        setTxt("d-alert-v-val", `${p.vol_liq_ratio}x`);
+        setTxt("d-alert-v-sub", `${p.buy_pressure_pct}% buys`);
+        setTxt("d-alert-takeaway", alertSummary);
         setTxt("d-alert-len", `${alertText.length} / 280 chars`);
         updateSimulatorDisplay();
         return;
@@ -2790,11 +2898,38 @@
         </div>
         <ul id="d-risk-list" class="risk-list">${flagsHtml}</ul>
 
-        <div class="post-card" style="padding:0.9rem 1rem; margin-bottom:0.8rem;">
-          <div id="d-alert-body" class="post-body" style="font-size:0.82rem;">${esc(alertText)}</div>
-          <div class="post-footer">
+        <div class="alert-card">
+          <div class="alert-card-head">
+            <div>
+              <div class="alert-kicker">${alertKicker}</div>
+              <div class="alert-pair">${esc(p.name)}<span class="alert-dex">${esc(cleanDex)}</span></div>
+            </div>
+            <div id="d-alert-badge">${badge(p)}</div>
+          </div>
+          <div class="alert-stats">
+            <div>
+              <span class="alert-stat-lbl">Price</span>
+              <span id="d-alert-p-val" class="alert-stat-val">${p.formatted.price_usd}</span>
+              <span id="d-alert-p-sub" class="alert-stat-sub">${p.formatted.price_ngn} <span class="${p.price_change_24h_pct >= 0 ? "pos" : "neg"}">${p.formatted.change_24h}</span></span>
+            </div>
+            <div>
+              <span class="alert-stat-lbl">Liquidity</span>
+              <span id="d-alert-l-val" class="alert-stat-val">${p.formatted.reserve_usd}</span>
+              <span id="d-alert-l-sub" class="alert-stat-sub">${p.formatted.reserve_ngn}</span>
+            </div>
+            <div>
+              <span class="alert-stat-lbl">Vol / Liq</span>
+              <span id="d-alert-v-val" class="alert-stat-val">${p.vol_liq_ratio}x</span>
+              <span id="d-alert-v-sub" class="alert-stat-sub">${p.buy_pressure_pct}% buys</span>
+            </div>
+          </div>
+          <div id="d-alert-takeaway" class="alert-takeaway">${esc(alertSummary)}</div>
+          <div class="alert-footer">
             <span id="d-alert-len">${alertText.length} / 280 chars</span>
-            <button class="link-btn" onclick="copyPoolAlert()">Copy alert</button>
+            <button class="copy-pill-btn" onclick="copyPoolAlert()">
+              <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.25" y="5.25" width="7.5" height="8" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 5.25V3.85c0-.66-.54-1.2-1.2-1.2H3.95c-.66 0-1.2.54-1.2 1.2v6.1c0 .66.54 1.2 1.2 1.2h1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Copy alert
+            </button>
           </div>
         </div>
         <div id="d-toast" class="toast" style="margin-bottom:0.75rem;"></div>
