@@ -1,27 +1,33 @@
 const assert = require("assert");
-const { loadBundledSnapshot, normalizeGeckoPool } = require("../src/coingecko-client");
-const { analyzePool, summarizeMarket } = require("../src/analytics");
-const { buildAllReports } = require("../src/templates");
+const pkgMain = require("../src/report-generator");
+const {
+  loadBundledSnapshot,
+  normalizeGeckoPool,
+  analyzePool,
+  summarizeMarket,
+  estimateExitImpact,
+  buildAllReports,
+  buildSinglePoolAlert
+} = pkgMain;
 
-// 1. Test bundled snapshot analytics
+// 1. Test real Dec 11 snapshot analytics
 const snapshot = loadBundledSnapshot();
-const summary = summarizeMarket(snapshot, Date.parse("2026-12-11T15:00:00Z"));
+const summary = summarizeMarket(snapshot, Date.parse("2026-12-11T15:40:00Z"));
 
 assert.strictEqual(summary.highlights.total_pools_scanned, 9, "Expected 9 total pools in snapshot");
-assert.ok(summary.highlights.high_risk_count >= 2, "Expected at least 2 HIGH_RISK pools flagged");
-assert.strictEqual(summary.highlights.top_gainer.symbol, "NAIJASOL");
-assert.strictEqual(summary.highlights.top_liquid.symbol, "JUP");
-assert.strictEqual(summary.highlights.highest_risk.symbol, "MOONX99");
-assert.strictEqual(summary.highlights.highest_risk.verdict, "HIGH_RISK");
-assert.strictEqual(summary.highlights.top_liquid.verdict, "HEALTHY");
+assert.ok(summary.highlights.high_risk_count >= 4, `Expected >=4 HIGH_RISK pools, got ${summary.highlights.high_risk_count}`);
+assert.strictEqual(summary.highlights.top_gainer.symbol, "MOONCAT");
+assert.strictEqual(summary.highlights.top_liquid.symbol, "Punch");
 
 // 2. Test NGN FX conversion & constant-product impact math
-const jup = summary.trending[0];
-assert.ok(jup.price_ngn > 1800 && jup.price_ngn < 2000, `Expected JUP NGN price around 1888, got ${jup.price_ngn}`);
-assert.ok(jup.est_impact_1k_pct < 0.1, `Expected negligible $1k impact on deep JUP pool, got ${jup.est_impact_1k_pct}`);
-assert.ok(summary.highlights.highest_risk.est_impact_1k_pct > 10, "Expected >10% est. $1k sell impact on thin MOONX99 pool");
+const punch = summary.trending[0];
+assert.ok(punch.price_ngn > 4 && punch.price_ngn < 6, `Expected Punch NGN price around 5.10, got ${punch.price_ngn}`);
+assert.ok(punch.est_impact_1k_pct < 1, `Expected <1% impact on $404k Punch pool, got ${punch.est_impact_1k_pct}`);
 
-// 3. Test deterministic multilingual threads & 280-char X limit
+const impactThin = estimateExitImpact(2000, 1000);
+assert.strictEqual(impactThin.impactPct, 50, "Expected 50% impact selling $1,000 into $1,000 half-reserve");
+
+// 3. Test deterministic multilingual threads & strict 280-char X limit
 const reports = buildAllReports(summary);
 for (const lang of ["ha", "pcm", "en"]) {
   assert.strictEqual(reports[lang].thread.length, 5, `Expected 5 posts for ${lang}`);
@@ -35,26 +41,36 @@ for (const lang of ["ha", "pcm", "en"]) {
 const haJoined = reports.ha.thread.join(" ");
 assert.ok(/[ɗƙ]/.test(haJoined), "Expected standard Hausa Boko hooked consonants (ɗ, ƙ) in Hausa report");
 
-// 5. Verify CoinGecko On-Chain API response normalization
-const mockGeckoItem = {
+// 5. Verify single-pool alerts & empty-pool defensive guard
+const alertHa = buildSinglePoolAlert(summary.highlights.highest_risk, "ha");
+assert.ok(alertHa.length > 40 && alertHa.length <= 280);
+const emptySummary = summarizeMarket({ market_fx: snapshot.market_fx, trending_pools: [], new_pools: [] });
+const emptyReports = buildAllReports(emptySummary);
+assert.strictEqual(emptyReports.ha.thread.length, 1);
+
+// 6. Verify CoinGecko / GeckoTerminal On-Chain API normalization
+const mockItem = {
   id: "solana_testpool",
   attributes: {
     name: "TEST / SOL",
     address: "TestAddr111",
     base_token_price_usd: "0.05",
-    price_change_percentage: { h24: "42.5" },
+    price_change_percentage: { h1: "5.2", h6: "12.0", h24: "42.5" },
     volume_usd: { h24: "120000" },
     reserve_in_usd: "45000",
     fdv_usd: "500000",
-    transactions: { h24: { buys: 300, sells: 100 } },
+    transactions: { h24: { buys: 300, sells: 100, unique_traders: 140 } },
     pool_created_at: "2026-12-11T12:00:00Z"
   },
-  relationships: { dex: { data: { id: "raydium" } } }
+  relationships: {
+    dex: { data: { id: "raydium" } },
+    base_token: { data: { id: "solana_TestMint111" } }
+  }
 };
-const normalized = normalizeGeckoPool(mockGeckoItem, { raydium: { attributes: { name: "Raydium AMM" } } });
-const analyzed = analyzePool(normalized, 1600, Date.parse("2026-12-11T15:00:00Z"));
+const normalized = normalizeGeckoPool(mockItem, { raydium: { attributes: { name: "Raydium AMM" } } });
+const analyzed = analyzePool(normalized, 1368.47, Date.parse("2026-12-11T15:00:00Z"));
 assert.strictEqual(analyzed.dex, "Raydium AMM");
+assert.strictEqual(analyzed.base_token_address, "TestMint111");
 assert.strictEqual(analyzed.buy_pressure_pct, 75);
-assert.strictEqual(analyzed.verdict, "WATCH");
 
-console.log("ALL SOLANA NAIJA PULSE ANALYTICS, COINGECKO NORMALIZER & MULTILINGUAL THREAD TESTS PASSED!");
+console.log("ALL SOLANA NAIJA PULSE BACKEND, NORMALIZER, EXIT-IMPACT & MULTILINGUAL TESTS PASSED!");

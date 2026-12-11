@@ -3,632 +3,1477 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solana Naija Pulse — CoinGecko On-Chain Analytics & Hausa / Pidgin / English Media Studio</title>
-  <meta name="description" content="Solana long-tail on-chain pool analytics, Naira (NGN) & USD liquidity risk scoring, and deterministic Hausa (Boko), Nigerian Pidgin & English X-Thread generator powered by CoinGecko API." />
+  <title>Solana Naija Pulse — On-Chain Liquidity Desk & Multilingual Dispatch</title>
+  <meta name="description" content="Real-time Solana long-tail pool liquidity and slippage intelligence in Naira (NGN) and USD, with deterministic Hausa (Boko), Nigerian Pidgin, and English market briefs powered by CoinGecko On-Chain API." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0f172a;
-      --surface-2: #162038;
-      --border: #24324d;
-      --accent: #14f195;
-      --purple: #9945ff;
-      --info: #38bdf8;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --paper: #f7f8f5;
+      --surface: #ffffff;
+      --surface-subtle: #eff2ee;
+      --ink: #0f1f18;
+      --ink-secondary: #4e6158;
+      --ink-tertiary: #73857c;
+      --emerald: #0b6e4f;
+      --emerald-deep: #074f38;
+      --emerald-soft: #e6f3ee;
+      --amber: #a85507;
+      --amber-soft: #fef3e2;
+      --crimson: #b42318;
+      --crimson-soft: #fdecec;
+      --rule: #dce3df;
+      --rule-strong: #bcc8c1;
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --shadow-drawer: -12px 0 36px rgba(15, 31, 24, 0.12);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top right, rgba(153, 69, 255, 0.12), transparent 38%),
-                  radial-gradient(circle at top left, rgba(20, 241, 149, 0.09), transparent 36%),
-                  var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.25rem 3.5rem; }
-    header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 1.75rem;
-      margin-bottom: 2rem;
+
+    button, input, select { font-family: inherit; color: inherit; }
+
+    a { color: var(--emerald); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    :focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
     }
-    .top-bar {
+
+    /* Top Institutional Navigation & Live Ticker Bar */
+    .masthead {
+      background: var(--surface);
+      border-bottom: 1px solid var(--rule);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .masthead-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0.85rem 1.75rem;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
       flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
     }
-    .pill {
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .brand-mark {
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .brand-desk {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      border-left: 1px solid var(--rule-strong);
+      padding-left: 0.75rem;
+    }
+
+    .search-form {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      max-width: 440px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 0.22rem 0.25rem 0.22rem 0.75rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-form:focus-within { border-color: var(--emerald); background: var(--surface); }
+
+    .search-form input {
+      border: none;
+      background: transparent;
+      flex: 1;
+      font-size: 0.84rem;
+      min-width: 0;
+      padding-right: 0.5rem;
+      outline: none;
+    }
+
+    .search-form input::placeholder { color: var(--ink-tertiary); }
+
+    .masthead-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-dot {
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
-      background: rgba(20, 241, 149, 0.12);
-      color: var(--accent);
-      border: 1px solid rgba(20, 241, 149, 0.35);
-      padding: 0.28rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      padding: 0.35rem 0.65rem;
+      background: var(--surface-subtle);
+      border-radius: 4px;
     }
-    h1 {
-      font-size: 2.35rem;
-      line-height: 1.15;
-      margin-bottom: 0.65rem;
-      background: linear-gradient(95deg, #ffffff 30%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+
+    .status-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
     }
-    .subtitle { color: var(--muted); max-width: 820px; font-size: 1.05rem; margin-bottom: 1.25rem; }
-    .api-drawer {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem 1.15rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.65rem;
-    }
-    .api-drawer input, .api-drawer select {
-      background: #060a12;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.55rem 0.8rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-    }
-    .api-drawer input { flex: 1; min-width: 240px; font-family: var(--mono); }
+
+    .status-dot.snapshot::before { background: var(--amber); }
+    .status-dot.error::before { background: var(--crimson); }
+
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      padding: 0.58rem 1.05rem;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.88rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 5px;
+      font-size: 0.83rem;
+      font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
-      text-decoration: none;
-      transition: 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
     }
-    .btn-primary { background: var(--accent); color: #04160e; }
-    .btn-primary:hover { filter: brightness(0.92); }
-    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
-    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-tab {
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--emerald-deep); }
+
+    .btn-secondary {
       background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 0.5rem 0.95rem;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
+      color: var(--ink);
+      border-color: var(--rule-strong);
     }
-    .btn-tab.active {
-      background: rgba(20, 241, 149, 0.14);
-      color: var(--accent);
-      border-color: var(--accent);
+    .btn-secondary:hover { border-color: var(--ink); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 0.38rem 0.65rem;
     }
-    .kpi-grid {
+    .btn-ghost:hover { color: var(--ink); background: var(--surface-subtle); }
+
+    /* Collapsible API Configuration Bar */
+    .config-tray {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--rule);
+      display: none;
+    }
+    .config-tray.open { display: block; }
+    .config-tray-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0.9rem 1.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .config-tray select,
+    .config-tray input {
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 5px;
+      padding: 0.46rem 0.7rem;
+      font-size: 0.83rem;
+    }
+    .config-tray input {
+      flex: 1;
+      min-width: 240px;
+      font-family: var(--mono);
+    }
+    .config-note {
+      width: 100%;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Main Content Container */
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.75rem 4rem;
+    }
+
+    /* Editorial Hero Band — Asymmetric 60 / 40 Split */
+    .hero {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--rule-strong);
       margin-bottom: 2rem;
+      align-items: end;
     }
-    .kpi {
+
+    .hero-headline {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 3.6vw, 3.25rem);
+      font-weight: 400;
+      line-height: 1.07;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      max-width: 19ch;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-lead {
+      font-size: 0.98rem;
+      color: var(--ink-secondary);
+      max-width: 58ch;
+      line-height: 1.62;
+    }
+
+    .hero-meta {
+      margin-top: 1.1rem;
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--ink-tertiary);
+    }
+
+    /* Right-Hand Ledger Summary (Hairline Rules, No Generic Cards) */
+    .fx-ledger {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.15rem 1.25rem;
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--emerald);
+      padding: 1.15rem 1.35rem;
     }
-    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .kpi-value { font-size: 1.55rem; font-weight: 800; margin-top: 0.25rem; }
-    .kpi-sub { font-size: 0.84rem; color: var(--muted); margin-top: 0.2rem; }
-    .section-head {
+
+    .ledger-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.58rem 0;
+      border-bottom: 1px solid var(--rule);
+      gap: 1rem;
+    }
+
+    .ledger-row:last-child { border-bottom: none; padding-bottom: 0.1rem; }
+    .ledger-row:first-child { padding-top: 0.1rem; }
+
+    .ledger-label {
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+    }
+
+    .ledger-val {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .ledger-sub {
+      font-family: var(--sans);
+      font-size: 0.77rem;
+      font-weight: 500;
+      color: var(--ink-tertiary);
+      margin-left: 0.35rem;
+    }
+
+    .val-pos { color: var(--emerald); }
+    .val-neg { color: var(--crimson); }
+    .val-warn { color: var(--amber); }
+
+    /* Search Result Banner */
+    .lookup-banner {
+      background: var(--surface);
+      border: 1px solid var(--emerald);
+      border-left: 4px solid var(--emerald);
+      padding: 0.95rem 1.2rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+    .lookup-banner.visible { display: block; }
+    .lookup-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 0.65rem;
+    }
+    .lookup-chips {
+      display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.5rem;
+    }
+    .lookup-chip {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 5px;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .lookup-chip:hover { border-color: var(--emerald); background: var(--emerald-soft); }
+
+    /* Section Header & Controls */
+    .section-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
       margin-bottom: 1rem;
     }
-    .table-wrap {
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      font-weight: 400;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      margin-top: 0.2rem;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--rule);
+      border-radius: 5px;
+      padding: 2px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      padding: 0.38rem 0.72rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 31, 24, 0.08);
+    }
+
+    .sort-select {
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 5px;
+      padding: 0.42rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    /* Financial Ledger Table */
+    .ledger-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--rule);
       overflow-x: auto;
-      margin-bottom: 2.25rem;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
-    th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(255,255,255,0.02); }
-    tr:last-child td { border-bottom: none; }
-    .badge {
-      display: inline-block;
-      padding: 0.18rem 0.55rem;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      font-family: var(--mono);
-    }
-    .b-healthy { background: rgba(20, 241, 149, 0.14); color: var(--accent); border: 1px solid rgba(20, 241, 149, 0.35); }
-    .b-watch { background: rgba(245, 158, 11, 0.14); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.35); }
-    .b-risk { background: rgba(239, 68, 68, 0.14); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); }
-    .pos { color: var(--accent); font-weight: 700; }
-    .neg { color: var(--danger); font-weight: 700; }
-    .studio-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 1.5rem;
-      margin-bottom: 2.5rem;
-    }
-    @media (max-width: 900px) {
-      .studio-grid { grid-template-columns: 1fr; }
-      h1 { font-size: 1.85rem; }
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.35rem;
-    }
-    .tweet-card {
-      background: #060a12;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.95rem 1.05rem;
       margin-bottom: 0.75rem;
-      white-space: pre-wrap;
-      font-size: 0.92rem;
     }
-    .tweet-meta {
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 0.72rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule-strong);
+      white-space: nowrap;
+    }
+
+    thead th.num, tbody td.num { text-align: right; }
+
+    tbody tr {
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f2f6f3; }
+    tbody tr.selected { background: var(--emerald-soft); }
+
+    tbody td {
+      padding: 0.82rem 1rem;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .pool-name { font-weight: 600; color: var(--ink); }
+    .pool-sub { font-size: 0.76rem; color: var(--ink-tertiary); margin-top: 1px; }
+
+    .mono-num {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.84rem;
+    }
+
+    .sub-num {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
+    }
+
+    .verdict-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .v-healthy { background: var(--emerald-soft); color: var(--emerald-deep); }
+    .v-watch { background: var(--amber-soft); color: var(--amber); }
+    .v-risk { background: var(--crimson-soft); color: var(--crimson); }
+
+    .flow-bar {
+      width: 68px;
+      height: 5px;
+      background: #ead2d0;
+      border-radius: 3px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 0.4rem;
+    }
+
+    .flow-bar-fill {
+      height: 100%;
+      background: var(--emerald);
+    }
+
+    .table-footnote {
+      font-size: 0.77rem;
+      color: var(--ink-tertiary);
+      margin-bottom: 2.75rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Multilingual Dispatch Studio — Split 58 / 42 */
+    .studio {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--rule-strong);
+      align-items: start;
+    }
+
+    .dispatch-panel {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 1.5rem;
+    }
+
+    .thread-list {
+      margin-top: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .post-item {
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      padding: 0.95rem 1.05rem;
+      border-radius: 4px;
+    }
+
+    .post-text {
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .post-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 0.55rem;
-      font-size: 0.76rem;
-      color: var(--muted);
+      margin-top: 0.65rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--rule);
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
       font-family: var(--mono);
     }
-    .compare-box {
-      background: #060a12;
-      border-left: 3px solid var(--purple);
-      padding: 0.85rem 1rem;
-      border-radius: 0 8px 8px 0;
-      margin-bottom: 0.85rem;
-      font-size: 0.88rem;
-      white-space: pre-wrap;
+
+    .post-copy {
+      background: transparent;
+      border: none;
+      color: var(--emerald);
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.76rem;
+      cursor: pointer;
     }
-    .compare-title { font-weight: 700; color: var(--info); font-size: 0.8rem; margin-bottom: 0.3rem; text-transform: uppercase; }
+    .post-copy:hover { text-decoration: underline; }
+
+    .studio-actions {
+      margin-top: 1rem;
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .toast-msg {
+      font-size: 0.8rem;
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    /* Right-Hand Fact-Lock & Orthography Audit Column */
+    .audit-panel {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 1.5rem;
+    }
+
+    .audit-block {
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .audit-block:last-of-type { border-bottom: none; }
+
+    .audit-lang {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--emerald-deep);
+      margin-bottom: 0.35rem;
+    }
+
+    .audit-quote {
+      font-size: 0.87rem;
+      color: var(--ink);
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    .audit-note {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      background: var(--surface-subtle);
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    /* Interactive Pool Inspector Slide-Over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 31, 24, 0.32);
+      z-index: 60;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(490px, 100vw);
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--rule-strong);
+      box-shadow: var(--shadow-drawer);
+      z-index: 70;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 1.2rem 1.4rem;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .drawer-body {
+      padding: 1.25rem 1.4rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .metric-cell {
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      padding: 0.75rem 0.85rem;
+    }
+
+    .metric-cell-label { font-size: 0.74rem; color: var(--ink-secondary); }
+    .metric-cell-val { font-family: var(--mono); font-size: 1rem; font-weight: 600; margin-top: 0.2rem; }
+
+    .sim-box {
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .sim-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      margin: 0.65rem 0;
+    }
+
+    .flag-list {
+      list-style: none;
+      margin: 0.65rem 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .flag-list li {
+      font-size: 0.84rem;
+      padding: 0.55rem 0.75rem;
+      background: var(--crimson-soft);
+      border-left: 3px solid var(--crimson);
+      color: var(--ink);
+    }
+
+    .flag-list li.ok {
+      background: var(--emerald-soft);
+      border-left-color: var(--emerald);
+    }
+
     footer {
-      border-top: 1px solid var(--border);
-      padding-top: 1.5rem;
-      color: var(--muted);
-      font-size: 0.86rem;
+      margin-top: 3rem;
+      padding-top: 1.35rem;
+      border-top: 1px solid var(--rule);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 1rem;
+      font-size: 0.8rem;
+      color: var(--ink-tertiary);
+    }
+
+    @media (max-width: 960px) {
+      .hero, .studio { grid-template-columns: 1fr; gap: 1.5rem; }
+      .masthead-inner { padding: 0.8rem 1rem; }
+      .page { padding: 1.4rem 1rem 3rem; }
+      .brand-desk { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="top-bar">
-        <span class="pill">COINGECKO LONG TAIL HACKATHON • ANALYTICS, DATA &amp; MEDIA</span>
-        <span id="data-source-badge" style="font-size:0.8rem; color:var(--muted); font-family:var(--mono);">Mode: Verified Snapshot (Zero-Key Judge Demo)</span>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <span class="brand-mark">Solana Naija Pulse</span>
+        <span class="brand-desk">Lagos &amp; Kano On-Chain Desk</span>
       </div>
-      <h1>Solana Naija Pulse</h1>
-      <p class="subtitle">
-        On-chain Solana long-tail liquidity &amp; risk analytics with live <strong>₦ Naira &amp; $ USD</strong> conversion, paired with a deterministic <strong>Hausa (Boko ɓ/ɗ/ƙ/ƴ)</strong>, <strong>Nigerian Pidgin</strong> &amp; <strong>English</strong> daily brief and X-thread studio powered by <strong>CoinGecko On-Chain API</strong>.
-      </p>
 
-      <div class="api-drawer">
+      <form class="search-form" onsubmit="handleSearchSubmit(event)">
+        <input id="pool-search-input" type="text" placeholder="Search Solana ticker, mint, or pool…" aria-label="Search Solana token or pool" />
+        <button type="submit" class="btn btn-primary" style="padding: 0.36rem 0.75rem; font-size: 0.8rem;">Inspect</button>
+      </form>
+
+      <div class="masthead-actions">
+        <span id="feed-status" class="status-dot">Connecting to CoinGecko...</span>
+        <button class="btn btn-secondary" onclick="refreshMarketData(true)">Refresh</button>
+        <button class="btn btn-ghost" onclick="toggleConfigTray()">API Key</button>
+      </div>
+    </div>
+
+    <div id="config-tray" class="config-tray">
+      <div class="config-tray-inner">
         <select id="cg-plan" aria-label="CoinGecko API Plan">
-          <option value="pro">CoinGecko Analyst / Pro API</option>
-          <option value="demo">CoinGecko Demo API</option>
+          <option value="public">Live CoinGecko + GeckoTerminal (No Key Needed)</option>
+          <option value="pro">CoinGecko Analyst / Pro API Key</option>
+          <option value="demo">CoinGecko Demo API Key</option>
         </select>
-        <input id="cg-key" type="password" placeholder="Optional: Paste your private CoinGecko API key (stored only in browser localStorage)..." />
-        <button class="btn btn-primary" onclick="fetchLiveFromBrowser()">Fetch Live Solana Data</button>
-        <button class="btn btn-outline" onclick="loadSnapshotMode()">Use Verified Snapshot</button>
+        <input id="cg-key" type="password" placeholder="Optional: Paste CoinGecko Analyst or Demo API key (saved only in this browser)" />
+        <button class="btn btn-primary" onclick="saveAndFetchLive()">Apply &amp; Fetch Live</button>
+        <button class="btn btn-secondary" onclick="loadCapturedSnapshot()">Load Dec 11 Snapshot</button>
+        <div id="config-note" class="config-note">
+          Default mode fetches live Solana pools and live SOL/NGN pricing with zero key. When running locally via <code>npm start</code>, server-side <code>.env</code> keys stay completely hidden from the browser.
+        </div>
       </div>
-      <div id="api-status" style="font-size:0.82rem; color:var(--muted); margin-top:0.5rem;">
-        Keys never leave your browser and are never committed to GitHub. Judges can test immediately using the verified CoinGecko schema snapshot below.
-      </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="kpi-grid" id="kpi-grid"></section>
+  <main class="page">
+    <section class="hero">
+      <div>
+        <h1 class="hero-headline">Solana long-tail liquidity in Naira, audited for West African traders.</h1>
+        <p class="hero-lead">
+          Live on-chain screening of trending and newly launched Solana DEX pools via CoinGecko, pairing transparent exit-slippage estimates in ₦ Naira and USD with native-audited market dispatches in Hausa (Boko), Nigerian Pidgin, and English.
+        </p>
+        <div class="hero-meta">
+          <span id="hero-timestamp">Last updated: loading…</span>
+          <span id="hero-source">Source: CoinGecko On-Chain API</span>
+        </div>
+      </div>
+
+      <aside class="fx-ledger" id="fx-ledger" aria-label="Live market summary"></aside>
+    </section>
+
+    <section id="lookup-banner" class="lookup-banner" aria-live="polite">
+      <div class="lookup-head">
+        <strong id="lookup-title" style="font-size:0.88rem;">On-chain lookup results</strong>
+        <button class="btn btn-ghost" onclick="closeLookupBanner()">Dismiss</button>
+      </div>
+      <div id="lookup-chips" class="lookup-chips"></div>
+    </section>
 
     <section>
-      <div class="section-head">
+      <div class="section-bar">
         <div>
-          <h2>Solana Long-Tail Pool Risk &amp; Liquidity Scanner</h2>
-          <p style="color:var(--muted); font-size:0.88rem;">Flags thin liquidity (&lt;$50K), wash-trade Vol/Liq spikes (&gt;20x), fresh launches (&lt;24h), and estimated constant-product $1,000 sell impact.</p>
+          <h2 class="section-title">On-chain pool ledger</h2>
+          <p class="section-desc">Select any row to open the Naira/USD exit-slippage simulator and translated risk breakdown.</p>
         </div>
-        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-          <button class="btn-tab active" id="tab-all" onclick="setPoolFilter('all')">All Pools</button>
-          <button class="btn-tab" id="tab-trending" onclick="setPoolFilter('trending')">Trending Pools</button>
-          <button class="btn-tab" id="tab-new" onclick="setPoolFilter('new')">New Launches</button>
-          <button class="btn-tab" id="tab-risk" onclick="setPoolFilter('risk')">High Risk Only</button>
+
+        <div class="controls-row">
+          <div class="seg-group" role="tablist" aria-label="Filter pools">
+            <button class="seg-btn active" id="f-all" onclick="setPoolFilter('all')">All pools</button>
+            <button class="seg-btn" id="f-trending" onclick="setPoolFilter('trending')">Trending</button>
+            <button class="seg-btn" id="f-new" onclick="setPoolFilter('new')">New launches</button>
+            <button class="seg-btn" id="f-risk" onclick="setPoolFilter('risk')">High risk</button>
+          </div>
+
+          <div class="seg-group" role="tablist" aria-label="Display currency">
+            <button class="seg-btn active" id="cur-dual" onclick="setCurrencyMode('dual')">₦ + $</button>
+            <button class="seg-btn" id="cur-ngn" onclick="setCurrencyMode('ngn')">₦ Naira</button>
+            <button class="seg-btn" id="cur-usd" onclick="setCurrencyMode('usd')">$ USD</button>
+          </div>
+
+          <select id="sort-select" class="sort-select" onchange="setSortBy(this.value)" aria-label="Sort pools">
+            <option value="volume">Sort: 24h Volume</option>
+            <option value="liquidity">Sort: Liquidity Depth</option>
+            <option value="health_asc">Sort: Highest Risk First</option>
+            <option value="change">Sort: 24h % Change</option>
+          </select>
         </div>
       </div>
-      <div class="table-wrap">
+
+      <div class="ledger-table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Pool / DEX</th>
-              <th>Price (USD / ₦ NGN)</th>
-              <th>24h %</th>
-              <th>Liquidity (USD / ₦)</th>
-              <th>24h Vol / Liq</th>
-              <th>Buy Pressure</th>
-              <th>Est. $1K Sell Impact*</th>
-              <th>Health Verdict</th>
+              <th>Pool &amp; venue</th>
+              <th class="num">Price</th>
+              <th class="num">24h change</th>
+              <th class="num">Liquidity</th>
+              <th class="num">24h volume</th>
+              <th class="num">Vol / Liq</th>
+              <th>Buy pressure</th>
+              <th class="num">Est. $1K exit*</th>
+              <th>Health verdict</th>
             </tr>
           </thead>
-          <tbody id="pool-table-body"></tbody>
+          <tbody id="pool-tbody"></tbody>
         </table>
       </div>
-      <p style="font-size:0.78rem; color:var(--muted); margin-top:-1.5rem; margin-bottom:2.25rem;">
-        *Price impact is an approximate constant-product estimate (`1000 / (reserve/2 + 1000)`) and may differ on concentrated liquidity (CLMM/DLMM) pools. Always verify execution quotes on Jupiter before trading.
-      </p>
+      <div class="table-footnote">
+        <span>*Constant-product price impact estimate for a $1,000 sell (<code>1000 / (reserve/2 + 1000)</code>). Concentrated-liquidity (CLMM/DLMM) pools may differ; verify quotes on Jupiter.</span>
+        <span id="table-count">0 pools displayed</span>
+      </div>
     </section>
 
-    <section class="studio-grid">
-      <div class="card">
-        <div class="section-head">
+    <section class="studio">
+      <div class="dispatch-panel">
+        <div class="section-bar" style="margin-bottom:0.5rem;">
           <div>
-            <h2>Deterministic X-Thread &amp; Broadcast Studio</h2>
-            <p style="color:var(--muted); font-size:0.86rem;">Fixed, native-audited templates with live CoinGecko numbers injected directly — zero LLM math hallucinations.</p>
+            <h2 class="section-title">Multilingual dispatch desk</h2>
+            <p class="section-desc">Deterministic 5-post X threads with live CoinGecko numbers injected into audited templates.</p>
           </div>
-          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <button class="btn-tab active" id="lang-ha" onclick="setLang('ha')">Hausa (Boko)</button>
-            <button class="btn-tab" id="lang-pcm" onclick="setLang('pcm')">Nigerian Pidgin</button>
-            <button class="btn-tab" id="lang-en" onclick="setLang('en')">English</button>
+
+          <div class="seg-group" role="tablist" aria-label="Dispatch language">
+            <button class="seg-btn active" id="lang-ha" onclick="setLang('ha')">Hausa (Boko)</button>
+            <button class="seg-btn" id="lang-pcm" onclick="setLang('pcm')">Nigerian Pidgin</button>
+            <button class="seg-btn" id="lang-en" onclick="setLang('en')">English</button>
           </div>
         </div>
-        <div id="thread-container"></div>
-        <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:0.75rem;">
-          <button class="btn btn-primary" onclick="copyFullThread()">Copy Full 5-Post Thread</button>
-          <a id="post-x-btn" class="btn btn-outline" target="_blank" rel="noopener">Open Post 1 on X</a>
-          <button class="btn btn-outline" onclick="downloadJsonBrief()">Download JSON Brief</button>
+
+        <div id="thread-list" class="thread-list"></div>
+
+        <div class="studio-actions">
+          <button class="btn btn-primary" onclick="copyFullThread()">Copy 5-post thread</button>
+          <a id="post-x-link" class="btn btn-secondary" target="_blank" rel="noopener">Compose post 1 on X</a>
+          <button class="btn btn-secondary" onclick="downloadBriefJson()">Export JSON brief</button>
+          <span id="copy-toast" class="toast-msg" aria-live="polite"></span>
         </div>
-        <div id="copy-toast" style="font-size:0.82rem; color:var(--accent); margin-top:0.5rem;"></div>
       </div>
 
-      <div class="card">
-        <h2 style="margin-bottom:0.4rem;">Side-by-Side Risk Alert Verification</h2>
-        <p style="color:var(--muted); font-size:0.86rem; margin-bottom:1rem;">
-          Audit how the exact same CoinGecko long-tail risk signal renders across Hausa Boko, Nigerian Pidgin, and English:
+      <aside class="audit-panel">
+        <h2 class="section-title" style="font-size:1.45rem;">Fact-lock orthography audit</h2>
+        <p class="section-desc" style="margin-bottom:0.75rem;">
+          The same highest-risk pool signal rendered side by side across all three Nigerian desk languages:
         </p>
-        <div id="side-by-side"></div>
-        <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border); font-size:0.84rem; color:var(--muted);">
-          <strong>Why Deterministic Templates?</strong><br/>
-          LLMs routinely hallucinate token prices and strip Hausa hooked consonants (<code>ɓ, ɗ, ƙ, ƴ</code>). Solana Naija Pulse separates <em>on-chain math</em> from <em>native-verified Nigerian language templates</em> so traders in Kaduna, Kano, Lagos, and Abuja get accurate Naira-denominated warnings every single day.
+
+        <div id="audit-comparison"></div>
+
+        <div class="audit-note">
+          <strong>Why deterministic templates instead of LLM translation?</strong><br/>
+          Language models frequently invent figures and strip Hausa hooked consonants (<code>ɓ, ɗ, ƙ, ƴ</code>). By locking every live CoinGecko metric into native-reviewed templates, numbers stay exact and Hausa Boko spelling stays intact.
         </div>
-      </div>
+      </aside>
     </section>
 
     <footer>
       <div>
-        Built by <strong>Huzaifa Ahmed</strong> (B.Sc. Computer Science, Native Hausa AI &amp; Data Specialist) for the <strong>CoinGecko Long Tail Hackathon</strong> on Superteam Earn.
+        Built by <strong>Huzaifa Ahmed</strong> (B.Sc. Computer Science, Kaduna) for the CoinGecko Long Tail Hackathon on Superteam Earn.
       </div>
       <div>
-        Data: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" style="color:var(--accent);">CoinGecko On-Chain API</a> •
-        GitHub: <a href="https://github.com/khuxaiphi-stack/solana-naija-pulse" target="_blank" rel="noopener" style="color:var(--accent);">@khuxaiphi-stack/solana-naija-pulse</a>
+        Market data via <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> &amp; GeckoTerminal •
+        Source on <a href="https://github.com/khuxaiphi-stack/solana-naija-pulse" target="_blank" rel="noopener">GitHub</a>
       </div>
     </footer>
-  </div>
+  </main>
 
+  <!-- Slide-Over Pool Inspector & Naira Exit Simulator -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="pool-drawer" class="drawer" aria-label="Pool Inspector">
+    <div class="drawer-head">
+      <div>
+        <div id="drawer-verdict" style="margin-bottom:0.35rem;"></div>
+        <h3 id="drawer-title" style="font-family:var(--serif); font-size:1.7rem; font-weight:400; line-height:1.1;">—</h3>
+        <div id="drawer-sub" style="font-size:0.8rem; color:var(--ink-secondary); margin-top:0.2rem;"></div>
+      </div>
+      <button class="btn btn-ghost" onclick="closeDrawer()" aria-label="Close inspector">Close</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <script src="./src/engine.js"></script>
   <script>
-    const SNAPSHOT = {
-      generated_at: "2026-12-11T15:00:00Z",
-      source: "CoinGecko On-Chain API (Verified Solana Snapshot)",
-      market_fx: { sol_usd: 192.40, sol_ngn: 307840, usd_ngn: 1600.00, sol_24h_change_pct: 4.25 },
+    const Engine = window.SolanaNaijaEngine;
+
+    const FALLBACK_SNAPSHOT = {
+      generated_at: "2026-12-11T15:39:00Z",
+      source: "CoinGecko + GeckoTerminal (Captured Dec 11, 2026 Snapshot)",
+      market_fx: { sol_usd: 56.38, sol_ngn: 77170, usd_ngn: 1368.47, sol_24h_change_pct: -4.76 },
       trending_pools: [
-        { id: "t1", name: "JUP / SOL", symbol: "JUP", dex: "Raydium CLMM", price_usd: 1.18, price_change_24h_pct: 14.6, volume_24h_usd: 42850000, reserve_in_usd: 18400000, fdv_usd: 11800000000, buys_24h: 19420, sells_24h: 14110, pool_created_at: "2024-01-31T15:00:00Z" },
-        { id: "t2", name: "BONK / SOL", symbol: "BONK", dex: "Orca Whirlpool", price_usd: 0.0000384, price_change_24h_pct: 9.8, volume_24h_usd: 29100000, reserve_in_usd: 9650000, fdv_usd: 3580000000, buys_24h: 14800, sells_24h: 12200, pool_created_at: "2023-01-05T10:00:00Z" },
-        { id: "t3", name: "WIF / USDC", symbol: "WIF", dex: "Raydium AMM", price_usd: 2.41, price_change_24h_pct: -6.3, volume_24h_usd: 31200000, reserve_in_usd: 7900000, fdv_usd: 2408000000, buys_24h: 8900, sells_24h: 11350, pool_created_at: "2023-12-14T08:00:00Z" },
-        { id: "t4", name: "RAY / USDC", symbol: "RAY", dex: "Raydium CLMM", price_usd: 5.12, price_change_24h_pct: 11.4, volume_24h_usd: 19500000, reserve_in_usd: 12100000, fdv_usd: 2840000000, buys_24h: 7650, sells_24h: 5400, pool_created_at: "2023-06-11T12:00:00Z" },
-        { id: "t5", name: "KMNO / SOL", symbol: "KMNO", dex: "Meteora DLMM", price_usd: 0.142, price_change_24h_pct: 18.9, volume_24h_usd: 6840000, reserve_in_usd: 1450000, fdv_usd: 1420000000, buys_24h: 4120, sells_24h: 2890, pool_created_at: "2024-04-30T14:00:00Z" }
+        { id: "solana_A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq", name: "Punch / SOL", symbol: "Punch", dex: "PumpSwap", address: "A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq", base_token_address: "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump", price_usd: 0.003731, price_change_1h_pct: -15.92, price_change_6h_pct: -34.76, price_change_24h_pct: 563.27, volume_24h_usd: 11749365.19, reserve_in_usd: 404977.75, fdv_usd: 3679885.54, buys_24h: 64288, sells_24h: 47645, unique_traders_24h: 16445, pool_created_at: "2026-02-05T09:01:05Z" },
+        { id: "solana_HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo", name: "TWO / SOL", symbol: "TWO", dex: "PumpSwap", address: "HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo", base_token_address: "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump", price_usd: 0.000963, price_change_1h_pct: -6.52, price_change_6h_pct: 26.01, price_change_24h_pct: -48.88, volume_24h_usd: 1933112.16, reserve_in_usd: 77248.31, fdv_usd: 907554.01, buys_24h: 15485, sells_24h: 13573, unique_traders_24h: 6450, pool_created_at: "2026-12-09T12:10:13Z" },
+        { id: "solana_AhmnZve8AngAptHaQUxbxzKh47LnBGrUfY8WZS5MoT1G", name: "bob / SOL", symbol: "bob", dex: "PumpSwap", address: "AhmnZve8AngAptHaQUxbxzKh47LnBGrUfY8WZS5MoT1G", base_token_address: "A3H3i6NApqJhuW17dXV6jdfKcJPmrRdz9dyAufWBXqnD", price_usd: 0.000122, price_change_1h_pct: 13.38, price_change_6h_pct: 23.74, price_change_24h_pct: 429.84, volume_24h_usd: 2678717.26, reserve_in_usd: 24500.04, fdv_usd: 116296.11, buys_24h: 35423, sells_24h: 29737, unique_traders_24h: 9262, pool_created_at: "2026-12-10T16:28:18Z" },
+        { id: "solana_1EZ9JtLTgvYYSqkYsmT2ai5EWrd4Ua7Ea7ADy2nN3PH", name: "MOONCAT / WBTC", symbol: "MOONCAT", dex: "PumpSwap", address: "1EZ9JtLTgvYYSqkYsmT2ai5EWrd4Ua7Ea7ADy2nN3PH", base_token_address: "HrXVHg2C2ckdaKtVL9N1Ls8BjTi5v9gkV4XhXErcETCH", price_usd: 0.000347, price_change_1h_pct: -12.07, price_change_6h_pct: -9.13, price_change_24h_pct: 709.12, volume_24h_usd: 4611099.23, reserve_in_usd: 58475.62, fdv_usd: 345106.89, buys_24h: 46552, sells_24h: 36678, unique_traders_24h: 11917, pool_created_at: "2026-12-11T01:02:09Z" },
+        { id: "solana_ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG", name: "QEPE / WBTC", symbol: "QEPE", dex: "PumpSwap", address: "ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG", base_token_address: "A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL", price_usd: 0.000214, price_change_1h_pct: 2.73, price_change_6h_pct: 5.49, price_change_24h_pct: -54.62, volume_24h_usd: 1318176.23, reserve_in_usd: 47499.49, fdv_usd: 208314.41, buys_24h: 13985, sells_24h: 9854, unique_traders_24h: 4983, pool_created_at: "2026-12-09T23:20:45Z" }
       ],
       new_pools: [
-        { id: "n1", name: "NAIJASOL / SOL", symbol: "NAIJASOL", dex: "PumpSwap", price_usd: 0.00412, price_change_24h_pct: 184.5, volume_24h_usd: 910000, reserve_in_usd: 32400, fdv_usd: 4120000, buys_24h: 2180, sells_24h: 1950, pool_created_at: "2026-12-11T04:30:00Z" },
-        { id: "n2", name: "AREWAAI / SOL", symbol: "AREWAAI", dex: "Raydium AMM", price_usd: 0.0195, price_change_24h_pct: 62.3, volume_24h_usd: 540000, reserve_in_usd: 148000, fdv_usd: 1950000, buys_24h: 1340, sells_24h: 890, pool_created_at: "2026-12-10T21:15:00Z" },
-        { id: "n3", name: "MOONX99 / SOL", symbol: "MOONX99", dex: "PumpSwap", price_usd: 0.00073, price_change_24h_pct: -54.2, volume_24h_usd: 1240000, reserve_in_usd: 14800, fdv_usd: 730000, buys_24h: 640, sells_24h: 1590, pool_created_at: "2026-12-11T10:10:00Z" },
-        { id: "n4", name: "ORCAPAY / USDC", symbol: "ORCAPAY", dex: "Orca Whirlpool", price_usd: 0.088, price_change_24h_pct: 27.1, volume_24h_usd: 410000, reserve_in_usd: 295000, fdv_usd: 8800000, buys_24h: 920, sells_24h: 580, pool_created_at: "2026-12-09T18:00:00Z" }
+        { id: "solana_2qMPq8G22aBBbKvhMe3WdQVbjbNCNyJ6nc8oVhvs5Qkr", name: "BULLISH / SOL", symbol: "BULLISH", dex: "PumpSwap", address: "2qMPq8G22aBBbKvhMe3WdQVbjbNCNyJ6nc8oVhvs5Qkr", base_token_address: "G3uiziYmGoxBn696VfSHwvfqLuGeXyATV2L7dEo6tiJU", price_usd: 0.0000384, price_change_1h_pct: 10.13, price_change_6h_pct: 10.13, price_change_24h_pct: 10.13, volume_24h_usd: 717.53, reserve_in_usd: 12007.05, fdv_usd: 0, buys_24h: 16, sells_24h: 9, unique_traders_24h: 20, pool_created_at: "2026-12-11T15:38:49Z" },
+        { id: "solana_BvPhYYX4iJJXxHmE1nkRZ2a3vBpT3q57rqB1LBiXfiNy", name: "fomo / SOL", symbol: "fomo", dex: "Pump.fun", address: "BvPhYYX4iJJXxHmE1nkRZ2a3vBpT3q57rqB1LBiXfiNy", base_token_address: "2jNv3X8Xj65h6JMNQSqyRmnpr1YYKvaJ7MNLDmK6pump", price_usd: 0.00000285, price_change_1h_pct: 35.93, price_change_6h_pct: 35.93, price_change_24h_pct: 35.93, volume_24h_usd: 575.07, reserve_in_usd: 2061.71, fdv_usd: 0, buys_24h: 14, sells_24h: 0, unique_traders_24h: 14, pool_created_at: "2026-12-11T15:38:49Z" },
+        { id: "solana_3TrMGCMQsRtZnrTT5dmU6eBWKsEN4XY8MJffeKMr2bQB", name: "Bumpfun / SOL", symbol: "Bumpfun", dex: "Pump.fun", address: "3TrMGCMQsRtZnrTT5dmU6eBWKsEN4XY8MJffeKMr2bQB", base_token_address: "5H9bchoHwkCrU4JZGaUKemcp8ka8m5V5znMzQRURpump", price_usd: 0.00000268, price_change_1h_pct: -3.59, price_change_6h_pct: -3.59, price_change_24h_pct: -3.59, volume_24h_usd: 796.35, reserve_in_usd: 1559.94, fdv_usd: 0, buys_24h: 6, sells_24h: 5, unique_traders_24h: 6, pool_created_at: "2026-12-11T15:38:52Z" },
+        { id: "solana_AB9HUf3p3F3DwKuCiC87H5oCEVKUSx5L4C5qiDhWZ3j7", name: "EPIC UBI / SOL", symbol: "EPIC UBI", dex: "Pump.fun", address: "AB9HUf3p3F3DwKuCiC87H5oCEVKUSx5L4C5qiDhWZ3j7", base_token_address: "53A1WS3BkXRamuffZV9tccpZ3FgwRzA4SQb7ozwUpump", price_usd: 0.00000205, price_change_1h_pct: 0.64, price_change_6h_pct: 0.64, price_change_24h_pct: 0.64, volume_24h_usd: 7.29, reserve_in_usd: 1591.08, fdv_usd: 0, buys_24h: 3, sells_24h: 0, unique_traders_24h: 3, pool_created_at: "2026-12-11T15:38:55Z" }
       ]
     };
 
-    let currentSummary = null;
-    let currentReports = null;
-    let poolFilter = "all";
-    let activeLang = "ha";
+    const state = {
+      summary: null,
+      reports: null,
+      filter: "all",
+      currency: "dual",
+      sortBy: "volume",
+      lang: "ha",
+      selectedPool: null,
+      simSellUsd: 1000,
+      lookupPools: []
+    };
 
-    function fmtUsd(n) {
-      const num = Number(n) || 0;
-      if (num >= 1e9) return `$${(num / 1e9).toFixed(2)}B`;
-      if (num >= 1e6) return `$${(num / 1e6).toFixed(2)}M`;
-      if (num >= 1e3) return `$${(num / 1e3).toFixed(1)}K`;
-      if (num < 0.01 && num > 0) return `$${num.toFixed(6)}`;
-      return `$${num.toFixed(2)}`;
-    }
-    function fmtNgn(n) {
-      const num = Number(n) || 0;
-      if (num >= 1e9) return `₦${(num / 1e9).toFixed(2)}B`;
-      if (num >= 1e6) return `₦${(num / 1e6).toFixed(2)}M`;
-      if (num >= 1e3) return `₦${(num / 1e3).toFixed(1)}K`;
-      if (num < 1 && num > 0) return `₦${num.toFixed(4)}`;
-      return `₦${Math.round(num).toLocaleString("en-NG")}`;
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function analyzePool(pool, usdNgn, category) {
-      const reserveUsd = Number(pool.reserve_in_usd) || 0;
-      const volUsd = Number(pool.volume_24h_usd) || 0;
-      const priceUsd = Number(pool.price_usd) || 0;
-      const change24h = Number(pool.price_change_24h_pct) || 0;
-      const buys = Number(pool.buys_24h) || 0;
-      const sells = Number(pool.sells_24h) || 0;
-      const volLiqRatio = reserveUsd > 0 ? Number((volUsd / reserveUsd).toFixed(2)) : 999;
-      const buyPressurePct = (buys + sells) > 0 ? Number(((buys / (buys + sells)) * 100).toFixed(1)) : 50;
-      const ageHours = Math.max(0.1, (Date.now() - Date.parse(pool.pool_created_at || new Date().toISOString())) / 3600000);
-
-      let score = 100;
-      if (reserveUsd < 50000) score -= 35; else if (reserveUsd < 250000) score -= 15;
-      if (volLiqRatio > 20) score -= 30; else if (volLiqRatio > 10) score -= 12;
-      if (ageHours < 24) score -= 15;
-      if (buyPressurePct < 40) score -= 15;
-      if (change24h < -35) score -= 10;
-      score = Math.max(0, Math.min(100, score));
-
-      const verdict = score >= 75 ? "HEALTHY" : score >= 45 ? "WATCH" : "HIGH_RISK";
-      const halfReserve = reserveUsd / 2;
-      const estImpact1kPct = halfReserve > 0 ? Number(((1000 / (halfReserve + 1000)) * 100).toFixed(2)) : 100;
-
-      return {
-        ...pool,
-        category,
-        vol_liq_ratio: volLiqRatio,
-        buy_pressure_pct: buyPressurePct,
-        est_impact_1k_pct: estImpact1kPct,
-        health_score: score,
-        verdict,
-        formatted: {
-          price_usd: fmtUsd(priceUsd),
-          price_ngn: fmtNgn(priceUsd * usdNgn),
-          reserve_usd: fmtUsd(reserveUsd),
-          reserve_ngn: fmtNgn(reserveUsd * usdNgn),
-          volume_24h_usd: fmtUsd(volUsd),
-          change_24h: `${change24h >= 0 ? "+" : ""}${change24h.toFixed(1)}%`
+    function copyTextSafe(text, toastTargetId = "copy-toast", successMsg = "Copied to clipboard") {
+      const done = () => {
+        const el = document.getElementById(toastTargetId);
+        if (el) {
+          el.textContent = successMsg;
+          setTimeout(() => { if (el.textContent === successMsg) el.textContent = ""; }, 2600);
         }
       };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
     }
 
-    function buildSummaryAndReports(snap) {
-      const fx = snap.market_fx;
-      const trending = (snap.trending_pools || []).map(p => analyzePool(p, fx.usd_ngn, "trending"));
-      const newPools = (snap.new_pools || []).map(p => analyzePool(p, fx.usd_ngn, "new"));
-      const all = [...trending, ...newPools];
-      const topGainer = [...all].sort((a, b) => b.price_change_24h_pct - a.price_change_24h_pct)[0];
-      const topLiquid = [...all].sort((a, b) => b.reserve_in_usd - a.reserve_in_usd)[0];
-      const highestRisk = [...all].sort((a, b) => a.health_score - b.health_score)[0];
-      const highRiskCount = all.filter(p => p.verdict === "HIGH_RISK").length;
-
-      const summary = {
-        generated_at: snap.generated_at,
-        source: snap.source,
-        market_fx: fx,
-        all,
-        highlights: { total_pools_scanned: all.length, high_risk_count: highRiskCount, top_gainer: topGainer, top_liquid: topLiquid, highest_risk: highestRisk }
-      };
-
-      const solSign = fx.sol_24h_change_pct >= 0 ? "+" : "";
-      const g = topGainer, l = topLiquid, r = highestRisk;
-      const reports = {
-        ha: [
-          `1/5 🇳🇬 Rahoton Kasuwar Solana na Yau (Hausa Boko):\nSOL = $${fx.sol_usd} (${fmtNgn(fx.sol_ngn)}) [${solSign}${fx.sol_24h_change_pct}%]\nMun duba tafkunan kasuwa ${all.length} a Solana; guda ${highRiskCount} suna da alamar haɗari (High Risk). 🧵👇`,
-          `2/5 📈 Babban Mai Tashi (Top Mover):\n${g.name} (${g.dex}): ${g.formatted.price_usd} (${g.formatted.price_ngn}) | ${g.formatted.change_24h}\nCinikin awa 24: ${g.formatted.volume_24h_usd} | Ajiyar kasuwa (Liquidity): ${g.formatted.reserve_usd} (${g.formatted.reserve_ngn}).`,
-          `3/5 🛡️ Tafki Mafi Ƙarfin Ajiya (Deepest Liquidity):\n${l.name} (${l.dex}) yana da ajiyar ${l.formatted.reserve_usd} (${l.formatted.reserve_ngn}).\nMatsin saye (Buy Pressure): ${l.buy_pressure_pct}% | Makin lafiya: ${l.health_score}/100 (${l.verdict}).`,
-          `4/5 ⚠️ Gargaɗin Haɗari (Long-Tail Risk Alert):\n${r.name} (${r.dex}) — Makin lafiya: ${r.health_score}/100!\nAjiyar kuɗi: ${r.formatted.reserve_usd}, amma cinikin awa 24 ya kai ${r.vol_liq_ratio}x na ajiyar. Zamewar farashi (est. $1k sell): ~${r.est_impact_1k_pct}%. A yi hattara!`,
-          `5/5 📊 An gina wannan rahoto kai tsaye da bayanan on-chain na @coingecko_api don masu amfani da Solana a Najeriya da Afirka ta Yamma.\nBa shawarar kuɗi ba ce (NFA) — ku bincika ajiyar kasuwa kafin saye. @superteam`
-        ],
-        pcm: [
-          `1/5 🇳🇬 Today Solana Long-Tail Tori (Naija Pidgin):\nSOL dey $${fx.sol_usd} (${fmtNgn(fx.sol_ngn)}) [${solSign}${fx.sol_24h_change_pct}%].\nWe scan ${all.length} Solana pools today — ${highRiskCount} get red-flag risk wahala. Shine your eye! 🧵👇`,
-          `2/5 🚀 Token Wey Move Pass (24h Top Mover):\n${g.name} on ${g.dex}: ${g.formatted.price_usd} (${g.formatted.price_ngn}) | ${g.formatted.change_24h}\n24h Vol: ${g.formatted.volume_24h_usd} | Pool Liquidity: ${g.formatted.reserve_usd} (${g.formatted.reserve_ngn}).`,
-          `3/5 🏦 Pool Wey Get Strong Ground (Deepest Liquidity):\n${l.name} (${l.dex}) hold ${l.formatted.reserve_usd} (${l.formatted.reserve_ngn}) inside pool.\nBuyers pressure: ${l.buy_pressure_pct}% | Health Score: ${l.health_score}/100 (${l.verdict}).`,
-          `4/5 🚨 No Go Enter Trap (Risk Watch):\n${r.name} (${r.dex}) score only ${r.health_score}/100!\nLiquidity na ${r.formatted.reserve_usd} while 24h volume be ${r.vol_liq_ratio}x liquidity. Est. $1k sell impact: ~${r.est_impact_1k_pct}%. Trade sharp!`,
-          `5/5 📡 Live on-chain data straight from @coingecko_api — built for Naija & West Africa Solana traders in Naira & USD.\nNo be financial advice (NFA) — always check liquidity before you ape! @superteam`
-        ],
-        en: [
-          `1/5 🇳🇬 Solana Long-Tail Pulse (Daily On-Chain Brief):\nSOL: $${fx.sol_usd} (${fmtNgn(fx.sol_ngn)}) [${solSign}${fx.sol_24h_change_pct}%]\nScanned ${all.length} Solana pools via CoinGecko On-Chain API; ${highRiskCount} flagged HIGH_RISK. 🧵👇`,
-          `2/5 📈 Top 24h Mover:\n${g.name} (${g.dex}): ${g.formatted.price_usd} (${g.formatted.price_ngn}) | ${g.formatted.change_24h}\n24h Volume: ${g.formatted.volume_24h_usd} | Liquidity: ${g.formatted.reserve_usd} (${g.formatted.reserve_ngn}).`,
-          `3/5 🛡️ Deepest Liquidity Pool:\n${l.name} (${l.dex}) holds ${l.formatted.reserve_usd} (${l.formatted.reserve_ngn}) in pool reserves.\nBuy Pressure: ${l.buy_pressure_pct}% | Health Score: ${l.health_score}/100 (${l.verdict}).`,
-          `4/5 ⚠️ Highest Long-Tail Risk Flag:\n${r.name} (${r.dex}) — Health Score ${r.health_score}/100.\nLiquidity: ${r.formatted.reserve_usd} with ${r.vol_liq_ratio}x Vol/Liq ratio. Est. $1k sell impact: ~${r.est_impact_1k_pct}%.`,
-          `5/5 📊 Powered by live @coingecko_api on-chain Solana pool data with automatic NGN/USD conversion and deterministic Hausa, Pidgin & English briefs. NFA. @superteam`
-        ]
-      };
-      return { summary, reports };
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); cb(); } catch (_) {}
+      document.body.removeChild(ta);
     }
 
-    function renderAll() {
-      const s = currentSummary;
+    function setFeedStatus(label, mode = "live") {
+      const el = document.getElementById("feed-status");
+      el.textContent = label;
+      el.className = "status-dot" + (mode === "snapshot" ? " snapshot" : mode === "error" ? " error" : "");
+    }
+
+    function toggleConfigTray() {
+      document.getElementById("config-tray").classList.toggle("open");
+    }
+
+    function formatPair(usdStr, ngnStr) {
+      if (state.currency === "ngn") return `<strong>${ngnStr}</strong>`;
+      if (state.currency === "usd") return `<strong>${usdStr}</strong>`;
+      return `<strong>${ngnStr}</strong><span class="sub-num">${usdStr}</span>`;
+    }
+
+    function verdictBadge(pool) {
+      const cls = pool.verdict === "HEALTHY" ? "v-healthy" : pool.verdict === "WATCH" ? "v-watch" : "v-risk";
+      const label = pool.verdict === "HIGH_RISK" ? "HIGH RISK" : pool.verdict;
+      return `<span class="verdict-tag ${cls}">${label} · ${pool.health_score}</span>`;
+    }
+
+    function applySnapshot(snapshot, statusLabel, mode) {
+      state.summary = Engine.summarizeMarket(snapshot);
+      state.reports = Engine.buildAllReports(state.summary);
+      setFeedStatus(statusLabel, mode);
+      renderAll();
+    }
+
+    function loadCapturedSnapshot() {
+      applySnapshot(FALLBACK_SNAPSHOT, "Captured Dec 11 snapshot", "snapshot");
+      document.getElementById("config-note").textContent = "Loaded real Dec 11 Solana pools captured from CoinGecko + GeckoTerminal.";
+    }
+
+    async function fetchDirectPublicOrKey(plan, key) {
+      let fxUrl = "https://api.coingecko.com/api/v3/simple/price?ids=solana,usd-coin&vs_currencies=usd,ngn&include_24hr_change=true";
+      let trendUrl = "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?include=dex&page=1";
+      let newUrl = "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?include=dex&page=1";
+      let headers = { accept: "application/json" };
+      let label = "Live CoinGecko + GeckoTerminal";
+
+      if (key && plan === "pro") {
+        fxUrl = "https://pro-api.coingecko.com/api/v3/simple/price?ids=solana,usd-coin&vs_currencies=usd,ngn&include_24hr_change=true";
+        trendUrl = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/trending_pools?include=dex&page=1";
+        newUrl = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/new_pools?include=dex&page=1";
+        headers = { "x-cg-pro-api-key": key, accept: "application/json" };
+        label = "Live CoinGecko Analyst API";
+      } else if (key && plan === "demo") {
+        headers = { "x-cg-demo-api-key": key, accept: "application/json" };
+        label = "Live CoinGecko Demo + GeckoTerminal";
+      }
+
+      const [fxRes, trendRes, newRes] = await Promise.all([
+        fetch(fxUrl, { headers: plan === "pro" ? headers : { accept: "application/json" } }),
+        fetch(trendUrl, { headers }),
+        fetch(newUrl, { headers })
+      ]);
+
+      if (!fxRes.ok || !trendRes.ok || !newRes.ok) {
+        throw new Error(`HTTP ${fxRes.status}/${trendRes.status}/${newRes.status}`);
+      }
+
+      const [fxJson, trendJson, newJson] = await Promise.all([fxRes.json(), trendRes.json(), newRes.json()]);
+      const incMap = {};
+      for (const inc of [...(trendJson.included || []), ...(newJson.included || [])]) incMap[inc.id] = inc;
+
+      const solUsd = fxJson.solana?.usd || 56.38;
+      const solNgn = fxJson.solana?.ngn || Math.round(solUsd * 1368.47);
+      const usdNgn = fxJson["usd-coin"]?.ngn || Number((solNgn / solUsd).toFixed(2));
+
+      return {
+        snapshot: {
+          generated_at: new Date().toISOString(),
+          source: label,
+          market_fx: {
+            sol_usd: Number(solUsd.toFixed(2)),
+            sol_ngn: Math.round(solNgn),
+            usd_ngn: Number(usdNgn.toFixed(2)),
+            sol_24h_change_pct: Number((fxJson.solana?.usd_24h_change || 0).toFixed(2))
+          },
+          trending_pools: (trendJson.data || []).slice(0, 10).map((i) => Engine.normalizeGeckoPool(i, incMap)),
+          new_pools: (newJson.data || []).slice(0, 10).map((i) => Engine.normalizeGeckoPool(i, incMap))
+        },
+        label
+      };
+    }
+
+    async function refreshMarketData(force = false) {
+      setFeedStatus("Fetching live pools…", "live");
+      const plan = document.getElementById("cg-plan").value;
+      const key = document.getElementById("cg-key").value.trim();
+
+      // If running via local Node backend (`npm start`), use the secure server-side proxy first
+      if ((location.protocol === "http:" || location.protocol === "https:") && !key && location.hostname === "localhost") {
+        try {
+          const r = await fetch(`/api/pulse${force ? "?refresh=1" : ""}`);
+          if (r.ok) {
+            const data = await r.json();
+            state.summary = data.summary;
+            state.reports = data.reports;
+            setFeedStatus(data.apiKeyConfigured ? "Live via Server Pro Proxy" : "Live CoinGecko Feed", "live");
+            renderAll();
+            return;
+          }
+        } catch (_) {}
+      }
+
+      try {
+        const { snapshot, label } = await fetchDirectPublicOrKey(plan, key);
+        applySnapshot(snapshot, label, "live");
+      } catch (err) {
+        applySnapshot(FALLBACK_SNAPSHOT, "Offline snapshot fallback", "snapshot");
+        document.getElementById("config-note").textContent = `Live request could not complete (${err.message}). Showing captured Dec 11 Solana pools.`;
+      }
+    }
+
+    function saveAndFetchLive() {
+      const plan = document.getElementById("cg-plan").value;
+      const key = document.getElementById("cg-key").value.trim();
+      localStorage.setItem("snp_cg_plan", plan);
+      if (key) localStorage.setItem("snp_cg_key", key);
+      else localStorage.removeItem("snp_cg_key");
+      refreshMarketData(true);
+    }
+
+    async function handleSearchSubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById("pool-search-input").value.trim();
+      if (!q) return;
+
+      const banner = document.getElementById("lookup-banner");
+      const title = document.getElementById("lookup-title");
+      const chips = document.getElementById("lookup-chips");
+      banner.classList.add("visible");
+      title.textContent = `Searching Solana on-chain pools for "${q}"…`;
+      chips.innerHTML = "";
+
+      try {
+        const usdNgn = state.summary?.market_fx?.usd_ngn || 1368.47;
+        let pools = [];
+
+        if (location.hostname === "localhost") {
+          const r = await fetch(`/api/lookup?q=${encodeURIComponent(q)}`);
+          if (r.ok) {
+            const j = await r.json();
+            pools = j.pools || [];
+          }
+        }
+
+        if (!pools.length) {
+          const isAddr = /^[1-9A-HJ-NP-Za-km-z]{32,48}$/.test(q);
+          let raw = [];
+          let incMap = {};
+          if (isAddr) {
+            let res = await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${q}?include=dex`);
+            if (res.ok) {
+              const j = await res.json();
+              incMap = Object.fromEntries((j.included || []).map((i) => [i.id, i]));
+              if (j.data) raw = [j.data];
+            } else {
+              res = await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/tokens/${q}/pools?include=dex&page=1`);
+              if (res.ok) {
+                const j = await res.json();
+                incMap = Object.fromEntries((j.included || []).map((i) => [i.id, i]));
+                raw = (j.data || []).slice(0, 6);
+              }
+            }
+          } else {
+            const res = await fetch(`https://api.geckoterminal.com/api/v2/search/pools?query=${encodeURIComponent(q)}&network=solana&include=dex`);
+            if (res.ok) {
+              const j = await res.json();
+              incMap = Object.fromEntries((j.included || []).map((i) => [i.id, i]));
+              raw = (j.data || []).slice(0, 6);
+            }
+          }
+          pools = raw.map((item) => Engine.analyzePool(Engine.normalizeGeckoPool(item, incMap), usdNgn, Date.now(), "lookup"));
+        }
+
+        state.lookupPools = pools;
+        if (!pools.length) {
+          title.textContent = `No Solana pools matched "${q}". Check the mint or pool address and try again.`;
+          return;
+        }
+        title.textContent = `Found ${pools.length} Solana pool${pools.length > 1 ? "s" : ""} for "${q}" — select one to inspect:`;
+        chips.innerHTML = pools.map((p, idx) => `
+          <button class="lookup-chip" onclick="openPoolDrawer(state.lookupPools[${idx}])">
+            <strong>${escapeHtml(p.name)}</strong>
+            <span style="color:var(--ink-secondary);">${escapeHtml(p.dex)}</span>
+            <span class="mono-num">${p.formatted.reserve_usd}</span>
+            ${verdictBadge(p)}
+          </button>
+        `).join("");
+
+        if (pools.length === 1) openPoolDrawer(pools[0]);
+      } catch (err) {
+        title.textContent = `Lookup failed (${err.message}). Verify network connectivity or inspect pools in the ledger below.`;
+      }
+    }
+
+    function closeLookupBanner() {
+      document.getElementById("lookup-banner").classList.remove("visible");
+    }
+
+    function renderHeroLedger() {
+      const s = state.summary;
       const fx = s.market_fx;
       const h = s.highlights;
-      document.getElementById("data-source-badge").innerText = `Source: ${s.source}`;
+      const solCls = fx.sol_24h_change_pct >= 0 ? "val-pos" : "val-neg";
+      const solSign = fx.sol_24h_change_pct >= 0 ? "+" : "";
 
-      document.getElementById("kpi-grid").innerHTML = `
-        <div class="kpi">
-          <div class="kpi-label">Solana (SOL) Spot</div>
-          <div class="kpi-value" style="color:var(--accent);">$${fx.sol_usd}</div>
-          <div class="kpi-sub">${fmtNgn(fx.sol_ngn)} • 1 USD ≈ ₦${fx.usd_ngn}</div>
+      document.getElementById("hero-timestamp").textContent = `Updated ${new Date(s.generated_at).toLocaleString()}`;
+      document.getElementById("hero-source").textContent = `Feed: ${s.source}`;
+
+      document.getElementById("fx-ledger").innerHTML = `
+        <div class="ledger-row">
+          <span class="ledger-label">Solana (SOL) spot</span>
+          <span class="ledger-val">
+            ₦${Math.round(fx.sol_ngn).toLocaleString("en-US")}
+            <span class="ledger-sub">$${fx.sol_usd}</span>
+            <span class="ledger-sub ${solCls}">${solSign}${fx.sol_24h_change_pct}%</span>
+          </span>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">Pools Scanned</div>
-          <div class="kpi-value">${h.total_pools_scanned}</div>
-          <div class="kpi-sub">${h.high_risk_count} flagged HIGH_RISK</div>
+        <div class="ledger-row">
+          <span class="ledger-label">USD / NGN reference</span>
+          <span class="ledger-val">₦${fx.usd_ngn.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">Top 24h Mover</div>
-          <div class="kpi-value" style="color:var(--accent);">${h.top_gainer.symbol} ${h.top_gainer.formatted.change_24h}</div>
-          <div class="kpi-sub">${h.top_gainer.formatted.price_ngn} on ${h.top_gainer.dex}</div>
+        <div class="ledger-row">
+          <span class="ledger-label">Pools screened</span>
+          <span class="ledger-val">
+            ${h.total_pools_scanned}
+            <span class="ledger-sub val-neg">${h.high_risk_count} high risk</span>
+            <span class="ledger-sub val-warn">${h.watch_count} watch</span>
+          </span>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">Highest Risk Alert</div>
-          <div class="kpi-value" style="color:var(--danger);">${h.highest_risk.symbol} (${h.highest_risk.health_score}/100)</div>
-          <div class="kpi-sub">Vol/Liq: ${h.highest_risk.vol_liq_ratio}x • Liq: ${h.highest_risk.formatted.reserve_usd}</div>
+        <div class="ledger-row">
+          <span class="ledger-label">Scanned 24h volume</span>
+          <span class="ledger-val">
+            ${Engine.formatNgn(h.total_volume_24h_ngn)}
+            <span class="ledger-sub">${Engine.formatUsd(h.total_volume_24h_usd)}</span>
+          </span>
+        </div>
+        <div class="ledger-row">
+          <span class="ledger-label">Sharpest risk flag</span>
+          <span class="ledger-val val-neg">
+            ${h.highest_risk ? `${escapeHtml(h.highest_risk.symbol)} (${h.highest_risk.health_score}/100)` : "—"}
+          </span>
         </div>
       `;
+    }
 
-      const filtered = s.all.filter(p => {
-        if (poolFilter === "trending") return p.category === "trending";
-        if (poolFilter === "new") return p.category === "new";
-        if (poolFilter === "risk") return p.verdict === "HIGH_RISK";
+    function getVisiblePools() {
+      const all = state.summary?.all || [];
+      let list = all.filter((p) => {
+        if (state.filter === "trending") return p.category === "trending";
+        if (state.filter === "new") return p.category === "new";
+        if (state.filter === "risk") return p.verdict === "HIGH_RISK";
         return true;
       });
 
-      document.getElementById("pool-table-body").innerHTML = filtered.map(p => {
-        const vClass = p.verdict === "HEALTHY" ? "b-healthy" : p.verdict === "WATCH" ? "b-watch" : "b-risk";
-        const cClass = p.price_change_24h_pct >= 0 ? "pos" : "neg";
+      list = [...list].sort((a, b) => {
+        if (state.sortBy === "liquidity") return b.reserve_in_usd - a.reserve_in_usd;
+        if (state.sortBy === "health_asc") return a.health_score - b.health_score;
+        if (state.sortBy === "change") return b.price_change_24h_pct - a.price_change_24h_pct;
+        return b.volume_24h_usd - a.volume_24h_usd;
+      });
+      return list;
+    }
+
+    function renderTable() {
+      const list = getVisiblePools();
+      const tbody = document.getElementById("pool-tbody");
+      document.getElementById("table-count").textContent = `${list.length} pool${list.length === 1 ? "" : "s"} displayed`;
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:2rem; color:var(--ink-secondary);">No pools match this filter. Select "All pools" to view the full Solana ledger.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((p) => {
+        const chCls = p.price_change_24h_pct >= 0 ? "val-pos" : "val-neg";
+        const isSelected = state.selectedPool && state.selectedPool.address === p.address;
+        const volLiqCls = p.vol_liq_ratio > 20 ? "val-neg" : p.vol_liq_ratio > 10 ? "val-warn" : "";
         return `
-          <tr>
-            <td><strong>${p.name}</strong><br/><span style="font-size:0.76rem; color:var(--muted);">${p.dex}</span></td>
-            <td><strong>${p.formatted.price_usd}</strong><br/><span style="font-size:0.78rem; color:var(--muted);">${p.formatted.price_ngn}</span></td>
-            <td class="${cClass}">${p.formatted.change_24h}</td>
-            <td><strong>${p.formatted.reserve_usd}</strong><br/><span style="font-size:0.78rem; color:var(--muted);">${p.formatted.reserve_ngn}</span></td>
-            <td style="font-family:var(--mono);">${p.vol_liq_ratio}x</td>
-            <td>${p.buy_pressure_pct}% buys</td>
-            <td style="font-family:var(--mono);">~${p.est_impact_1k_pct}%</td>
-            <td><span class="badge ${vClass}">${p.verdict} (${p.health_score})</span></td>
+          <tr class="${isSelected ? "selected" : ""}" onclick="selectPoolByAddress('${escapeHtml(p.address)}')">
+            <td>
+              <div class="pool-name">${escapeHtml(p.name)}</div>
+              <div class="pool-sub">${escapeHtml(p.dex)} · Age ${p.age_label}</div>
+            </td>
+            <td class="num mono-num">${formatPair(p.formatted.price_usd, p.formatted.price_ngn)}</td>
+            <td class="num mono-num ${chCls}">${p.formatted.change_24h}</td>
+            <td class="num mono-num">${formatPair(p.formatted.reserve_usd, p.formatted.reserve_ngn)}</td>
+            <td class="num mono-num">${formatPair(p.formatted.volume_24h_usd, p.formatted.volume_24h_ngn)}</td>
+            <td class="num mono-num ${volLiqCls}">${p.vol_liq_ratio}x</td>
+            <td>
+              <span class="flow-bar"><span class="flow-bar-fill" style="width:${p.buy_pressure_pct}%;"></span></span>
+              <span class="mono-num">${p.buy_pressure_pct}%</span>
+            </td>
+            <td class="num mono-num ${p.est_impact_1k_pct > 5 ? "val-neg" : ""}">~${p.est_impact_1k_pct}%</td>
+            <td>${verdictBadge(p)}</td>
           </tr>
         `;
       }).join("");
+    }
 
-      const posts = currentReports[activeLang];
-      document.getElementById("thread-container").innerHTML = posts.map((text, idx) => `
-        <div class="tweet-card">${text.replace(/</g, "&lt;")}<div class="tweet-meta"><span>Post ${idx + 1} of 5</span><span>${text.length} / 280 chars</span></div></div>
+    function renderDispatchStudio() {
+      const langObj = state.reports[state.lang];
+      const posts = langObj.thread;
+
+      document.getElementById("thread-list").innerHTML = posts.map((text, idx) => `
+        <article class="post-item">
+          <div class="post-text">${escapeHtml(text)}</div>
+          <div class="post-foot">
+            <span>Post ${idx + 1} of ${posts.length} · ${text.length} / 280 chars</span>
+            <button class="post-copy" onclick="copySinglePost(${idx})">Copy post</button>
+          </div>
+        </article>
       `).join("");
 
-      document.getElementById("post-x-btn").href = `https://x.com/intent/tweet?text=${encodeURIComponent(posts[0])}`;
+      document.getElementById("post-x-link").href = `https://x.com/intent/tweet?text=${encodeURIComponent(posts[0] || "")}`;
 
-      document.getElementById("side-by-side").innerHTML = `
-        <div class="compare-box"><div class="compare-title">Hausa (Standard Boko: ɓ, ɗ, ƙ, ƴ)</div>${currentReports.ha[3]}</div>
-        <div class="compare-box"><div class="compare-title">Nigerian Pidgin</div>${currentReports.pcm[3]}</div>
-        <div class="compare-box"><div class="compare-title">English</div>${currentReports.en[3]}</div>
+      const riskPool = state.summary.highlights.highest_risk;
+      document.getElementById("audit-comparison").innerHTML = ["ha", "pcm", "en"].map((code) => {
+        const names = { ha: "Hausa (Standard Boko: ɓ, ɗ, ƙ, ƴ)", pcm: "Nigerian Pidgin", en: "English" };
+        const text = riskPool ? Engine.buildSinglePoolAlert(riskPool, code) : state.reports[code].thread[0];
+        return `
+          <div class="audit-block">
+            <div class="audit-lang">${names[code]}</div>
+            <div class="audit-quote">${escapeHtml(text)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      if (!state.summary) return;
+      renderHeroLedger();
+      renderTable();
+      renderDispatchStudio();
+      if (state.selectedPool) renderDrawerContent();
+    }
+
+    function selectPoolByAddress(addr) {
+      const found = (state.summary?.all || []).find((p) => p.address === addr) || state.lookupPools.find((p) => p.address === addr);
+      if (found) openPoolDrawer(found);
+    }
+
+    function openPoolDrawer(pool) {
+      state.selectedPool = pool;
+      state.simSellUsd = 1000;
+      renderTable();
+      renderDrawerContent();
+      document.getElementById("drawer-backdrop").classList.add("open");
+      document.getElementById("pool-drawer").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer-backdrop").classList.remove("open");
+      document.getElementById("pool-drawer").classList.remove("open");
+    }
+
+    function updateSimSlider(val) {
+      state.simSellUsd = Number(val) || 1000;
+      renderDrawerContent();
+    }
+
+    function renderDrawerContent() {
+      const p = state.selectedPool;
+      if (!p) return;
+      const usdNgn = state.summary?.market_fx?.usd_ngn || 1368.47;
+      const sim = Engine.estimateExitImpact(p.reserve_in_usd, state.simSellUsd);
+      const sellNgn = state.simSellUsd * usdNgn;
+      const netNgn = sim.netUsd * usdNgn;
+      const lostNgn = sellNgn - netNgn;
+
+      document.getElementById("drawer-verdict").innerHTML = verdictBadge(p);
+      document.getElementById("drawer-title").textContent = p.name;
+      document.getElementById("drawer-sub").textContent = `${p.dex} · Pool age ${p.age_label} · ${p.unique_traders_24h ? `${p.unique_traders_24h.toLocaleString()} traders (24h)` : `${p.buys_24h + p.sells_24h} txs (24h)`}`;
+
+      const alertText = Engine.buildSinglePoolAlert(p, state.lang);
+      const flagsHtml = p.flag_explanations.length
+        ? p.flag_explanations.map((f) => `<li>${escapeHtml(f[state.lang] || f.en)}</li>`).join("")
+        : `<li class="ok">${state.lang === "ha" ? "Babu babbar alamar haɗari a wannan tafki yanzu." : state.lang === "pcm" ? "No major red flag show for this pool right now." : "No major risk flags triggered on this pool."}</li>`;
+
+      document.getElementById("drawer-body").innerHTML = `
+        <div class="drawer-grid">
+          <div class="metric-cell">
+            <div class="metric-cell-label">Token Price</div>
+            <div class="metric-cell-val">${p.formatted.price_ngn}</div>
+            <div class="sub-num">${p.formatted.price_usd} (${p.formatted.change_24h})</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell-label">Pool Reserves</div>
+            <div class="metric-cell-val">${p.formatted.reserve_ngn}</div>
+            <div class="sub-num">${p.formatted.reserve_usd}</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell-label">24h Volume / Liq</div>
+            <div class="metric-cell-val">${p.vol_liq_ratio}x</div>
+            <div class="sub-num">${p.formatted.volume_24h_usd} vol</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell-label">24h Order Flow</div>
+            <div class="metric-cell-val">${p.buy_pressure_pct}% buys</div>
+            <div class="sub-num">${p.buys_24h.toLocaleString()}B / ${p.sells_24h.toLocaleString()}S</div>
+          </div>
+        </div>
+
+        <div class="sim-box">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <strong style="font-size:0.86rem;">Exit-Slippage Estimator</strong>
+            <span class="mono-num" style="font-weight:600;">Sell ${Engine.formatUsd(state.simSellUsd)} (${Engine.formatNgn(sellNgn)})</span>
+          </div>
+          <input type="range" min="100" max="25000" step="100" value="${state.simSellUsd}" oninput="updateSimSlider(this.value)" aria-label="Simulated sell size in USD" />
+          <div style="display:flex; justify-content:space-between; font-size:0.83rem; margin-top:0.25rem;">
+            <span>Est. price impact: <strong class="mono-num ${sim.impactPct > 5 ? "val-neg" : "val-pos"}">~${sim.impactPct}%</strong></span>
+            <span>Est. slippage loss: <strong class="mono-num val-neg">${Engine.formatNgn(lostNgn)}</strong></span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--ink-secondary); margin-top:0.35rem;">
+            Estimated net received: <strong class="mono-num">${Engine.formatNgn(netNgn)}</strong> (${Engine.formatUsd(sim.netUsd)}). Constant-product estimate only.
+          </div>
+        </div>
+
+        <strong style="font-size:0.84rem;">Risk Breakdown (${state.lang === "ha" ? "Hausa Boko" : state.lang === "pcm" ? "Nigerian Pidgin" : "English"})</strong>
+        <ul class="flag-list">${flagsHtml}</ul>
+
+        <strong style="font-size:0.84rem;">Shareable Pool Risk Card</strong>
+        <div class="post-item" style="margin-top:0.45rem; margin-bottom:0.85rem;">
+          <div class="post-text" style="font-size:0.84rem;">${escapeHtml(alertText)}</div>
+          <div class="post-foot">
+            <span>${alertText.length} / 280 chars</span>
+            <button class="post-copy" onclick="copyPoolAlert()">Copy alert</button>
+          </div>
+        </div>
+        <div id="drawer-toast" class="toast-msg" style="margin-bottom:0.85rem;"></div>
+
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          ${p.address ? `<a class="btn btn-secondary" href="https://www.geckoterminal.com/solana/pools/${encodeURIComponent(p.address)}" target="_blank" rel="noopener">Open on GeckoTerminal</a>` : ""}
+          ${p.address ? `<a class="btn btn-secondary" href="https://solscan.io/account/${encodeURIComponent(p.address)}" target="_blank" rel="noopener">Verify on Solscan</a>` : ""}
+        </div>
       `;
     }
 
-    function setPoolFilter(f) {
-      poolFilter = f;
-      ["all", "trending", "new", "risk"].forEach(k => document.getElementById("tab-" + k).classList.toggle("active", k === f));
-      renderAll();
+    function copyPoolAlert() {
+      if (!state.selectedPool) return;
+      copyTextSafe(Engine.buildSinglePoolAlert(state.selectedPool, state.lang), "drawer-toast", "Pool risk card copied");
     }
 
-    function setLang(l) {
-      activeLang = l;
-      ["ha", "pcm", "en"].forEach(k => document.getElementById("lang-" + k).classList.toggle("active", k === l));
-      renderAll();
+    function copySinglePost(idx) {
+      copyTextSafe(state.reports[state.lang].thread[idx], "copy-toast", `Post ${idx + 1} copied`);
     }
 
     function copyFullThread() {
-      const joined = currentReports[activeLang].join("\n\n---\n\n");
-      navigator.clipboard.writeText(joined);
-      document.getElementById("copy-toast").innerText = "✓ Copied full 5-post thread to clipboard!";
+      const joined = state.reports[state.lang].thread.join("\n\n---\n\n");
+      copyTextSafe(joined, "copy-toast", "Full 5-post thread copied");
     }
 
-    function downloadJsonBrief() {
-      const blob = new Blob([JSON.stringify({ summary: currentSummary, reports: currentReports }, null, 2)], { type: "application/json" });
+    function downloadBriefJson() {
+      const blob = new Blob([JSON.stringify({ summary: state.summary, reports: state.reports }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "solana-naija-pulse-brief.json";
+      a.download = `solana-naija-pulse-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     }
 
-    function loadSnapshotMode() {
-      const built = buildSummaryAndReports(SNAPSHOT);
-      currentSummary = built.summary;
-      currentReports = built.reports;
-      document.getElementById("api-status").style.color = "var(--muted)";
-      document.getElementById("api-status").innerText = "Loaded verified CoinGecko schema snapshot. Paste your Analyst/Demo API key above anytime to pull live Solana pools.";
-      renderAll();
+    function setPoolFilter(f) {
+      state.filter = f;
+      ["all", "trending", "new", "risk"].forEach((k) => document.getElementById("f-" + k).classList.toggle("active", k === f));
+      renderTable();
     }
 
-    async function fetchLiveFromBrowser() {
-      const key = document.getElementById("cg-key").value.trim() || localStorage.getItem("cg_api_key") || "";
-      const plan = document.getElementById("cg-plan").value;
-      const statusEl = document.getElementById("api-status");
-      if (!key) {
-        statusEl.style.color = "var(--warn)";
-        statusEl.innerText = "Enter your CoinGecko API key first (or click 'Use Verified Snapshot' for instant demo mode).";
-        return;
-      }
-      localStorage.setItem("cg_api_key", key);
-      statusEl.style.color = "var(--info)";
-      statusEl.innerText = "Fetching live Solana pools & NGN FX from CoinGecko API...";
-      try {
-        const baseUrl = plan === "pro" ? "https://pro-api.coingecko.com/api/v3" : "https://api.coingecko.com/api/v3";
-        const headers = plan === "pro" ? { "x-cg-pro-api-key": key } : { "x-cg-demo-api-key": key };
-        const [fxRes, trendRes, newRes] = await Promise.all([
-          fetch(`${baseUrl}/simple/price?ids=solana,usd-coin&vs_currencies=usd,ngn&include_24hr_change=true`, { headers }),
-          fetch(`${baseUrl}/onchain/networks/solana/trending_pools?include=dex&page=1`, { headers }),
-          fetch(`${baseUrl}/onchain/networks/solana/new_pools?include=dex&page=1`, { headers })
-        ]);
-        if (!fxRes.ok || !trendRes.ok || !newRes.ok) throw new Error(`HTTP ${fxRes.status}/${trendRes.status}/${newRes.status}`);
-        const [fxJson, trendJson, newJson] = await Promise.all([fxRes.json(), trendRes.json(), newRes.json()]);
-        const incMap = {};
-        for (const inc of [...(trendJson.included || []), ...(newJson.included || [])]) incMap[inc.id] = inc;
-        const norm = (item) => {
-          const a = item.attributes || {};
-          const tx = a.transactions?.h24 || {};
-          const dexId = item.relationships?.dex?.data?.id || "Solana DEX";
-          return {
-            id: item.id,
-            name: a.name || "TOKEN / SOL",
-            symbol: (a.name || "TOKEN").split("/")[0].trim(),
-            dex: incMap[dexId]?.attributes?.name || dexId,
-            price_usd: parseFloat(a.base_token_price_usd || "0"),
-            price_change_24h_pct: parseFloat(a.price_change_percentage?.h24 || "0"),
-            volume_24h_usd: parseFloat(a.volume_usd?.h24 || "0"),
-            reserve_in_usd: parseFloat(a.reserve_in_usd || "0"),
-            fdv_usd: parseFloat(a.fdv_usd || "0"),
-            buys_24h: Number(tx.buys || 0),
-            sells_24h: Number(tx.sells || 0),
-            pool_created_at: a.pool_created_at || new Date().toISOString()
-          };
-        };
-        const solUsd = fxJson.solana?.usd || 190;
-        const solNgn = fxJson.solana?.ngn || solUsd * 1600;
-        const usdNgn = fxJson["usd-coin"]?.ngn || (solNgn / solUsd);
-        const liveSnap = {
-          generated_at: new Date().toISOString(),
-          source: `Live CoinGecko ${plan.toUpperCase()} On-Chain API`,
-          market_fx: { sol_usd: Number(solUsd.toFixed(2)), sol_ngn: Math.round(solNgn), usd_ngn: Number(usdNgn.toFixed(2)), sol_24h_change_pct: Number((fxJson.solana?.usd_24h_change || 0).toFixed(2)) },
-          trending_pools: (trendJson.data || []).slice(0, 8).map(norm),
-          new_pools: (newJson.data || []).slice(0, 8).map(norm)
-        };
-        const built = buildSummaryAndReports(liveSnap);
-        currentSummary = built.summary;
-        currentReports = built.reports;
-        statusEl.style.color = "var(--accent)";
-        statusEl.innerText = `✓ Live CoinGecko ${plan.toUpperCase()} Solana data loaded at ${new Date().toLocaleTimeString()}!`;
-        renderAll();
-      } catch (err) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.innerText = `Live fetch failed (${err.message}). Verify your key & plan (Pro/Analyst vs Demo), or continue using the verified snapshot.`;
-      }
+    function setCurrencyMode(c) {
+      state.currency = c;
+      ["dual", "ngn", "usd"].forEach((k) => document.getElementById("cur-" + k).classList.toggle("active", k === c));
+      renderTable();
     }
 
-    const savedKey = localStorage.getItem("cg_api_key");
+    function setSortBy(s) {
+      state.sortBy = s;
+      renderTable();
+    }
+
+    function setLang(l) {
+      state.lang = l;
+      ["ha", "pcm", "en"].forEach((k) => document.getElementById("lang-" + k).classList.toggle("active", k === l));
+      renderDispatchStudio();
+      if (state.selectedPool) renderDrawerContent();
+    }
+
+    // Restore saved settings & boot live immediately
+    const savedPlan = localStorage.getItem("snp_cg_plan");
+    const savedKey = localStorage.getItem("snp_cg_key");
+    if (savedPlan) document.getElementById("cg-plan").value = savedPlan;
     if (savedKey) document.getElementById("cg-key").value = savedKey;
-    loadSnapshotMode();
+
+    applySnapshot(FALLBACK_SNAPSHOT, "Loading live pools…", "live");
+    refreshMarketData(false);
   </script>
 </body>
 </html>

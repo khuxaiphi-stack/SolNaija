@@ -2,20 +2,18 @@
 /**
  * Solana Naija Pulse — Automated CLI Daily Brief Generator
  * Usage:
- *   node src/cli.js --snapshot       (runs offline on bundled CoinGecko schema snapshot)
- *   node src/cli.js                  (uses COINGECKO_API_KEY from .env if set, else falls back to snapshot)
+ *   node src/cli.js --snapshot       (offline captured Dec 11 snapshot)
+ *   node src/cli.js                  (live CoinGecko Pro key from .env, or live public CoinGecko + GeckoTerminal API)
  */
 const fs = require("fs");
 const path = require("path");
 const { fetchLiveCoinGeckoSnapshot, loadBundledSnapshot } = require("./coingecko-client");
-const { summarizeMarket } = require("./analytics");
-const { buildAllReports } = require("./templates");
+const { summarizeMarket, buildAllReports } = require("./engine");
 
 function loadDotEnv() {
   const envPath = path.join(__dirname, "..", ".env");
   if (!fs.existsSync(envPath)) return;
-  const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
-  for (const line of lines) {
+  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("#")) continue;
     const eq = trimmed.indexOf("=");
@@ -32,9 +30,17 @@ async function main() {
   const apiKey = forceSnapshot ? "" : (process.env.COINGECKO_API_KEY || "");
   const plan = process.env.COINGECKO_PLAN || "pro";
 
-  const snapshot = apiKey
-    ? await fetchLiveCoinGeckoSnapshot({ apiKey, plan })
-    : loadBundledSnapshot();
+  let snapshot;
+  if (forceSnapshot) {
+    snapshot = loadBundledSnapshot();
+  } else {
+    try {
+      snapshot = await fetchLiveCoinGeckoSnapshot({ apiKey, plan, allowPublicLive: true });
+    } catch (err) {
+      console.warn(`Live API unavailable (${err.message}); falling back to captured snapshot.`);
+      snapshot = loadBundledSnapshot();
+    }
+  }
 
   const summary = summarizeMarket(snapshot);
   const reports = buildAllReports(summary);
@@ -52,7 +58,8 @@ async function main() {
     ``,
     `- **Generated:** ${summary.generated_at}`,
     `- **Source:** ${summary.source}`,
-    `- **SOL Price:** $${summary.market_fx.sol_usd} (₦${summary.market_fx.sol_ngn.toLocaleString("en-NG")})`,
+    `- **SOL Price:** $${summary.market_fx.sol_usd} (₦${summary.market_fx.sol_ngn.toLocaleString("en-US")})`,
+    `- **USD/NGN FX:** ₦${summary.market_fx.usd_ngn}`,
     `- **Pools Scanned:** ${summary.highlights.total_pools_scanned} (${summary.highlights.high_risk_count} flagged HIGH_RISK)`,
     ``,
     ...Object.values(reports).flatMap((r) => [

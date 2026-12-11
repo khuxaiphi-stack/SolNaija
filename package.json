@@ -1,9 +1,10 @@
 {
   "name": "solana-naija-pulse",
-  "version": "1.0.0",
-  "description": "Solana Naija Pulse — CoinGecko On-Chain Long-Tail Analytics, Naira (NGN) Liquidity & Rug-Risk Signals, and Deterministic Hausa (Boko), Nigerian Pidgin & English Market Brief Studio",
+  "version": "2.0.0",
+  "description": "Solana Naija Pulse — Live CoinGecko On-Chain Solana Liquidity Intelligence, Naira (NGN) & USD Exit-Impact Simulator, and Deterministic Hausa (Boko), Nigerian Pidgin & English Media Desk",
   "main": "src/report-generator.js",
   "scripts": {
+    "start": "node src/server.js",
     "test": "node tests/pulse.test.js",
     "generate": "node src/cli.js",
     "generate:snapshot": "node src/cli.js --snapshot"
@@ -11,6 +12,7 @@
   "keywords": [
     "solana",
     "coingecko",
+    "geckoterminal",
     "long-tail",
     "analytics",
     "hausa",
