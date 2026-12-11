@@ -862,7 +862,7 @@
     <section class="summary-strip">
       <div>
         <h1 class="summary-title">Solana liquidity in Naira.</h1>
-        <p class="summary-sub">On-chain pool risk &amp; multilingual briefs in Hausa (Boko), Pidgin, and English.</p>
+        <p class="summary-sub">On-chain pool risk &amp; multilingual briefs in Hausa, Pidgin, and English.</p>
       </div>
       <div class="stat-ribbon" id="stat-ribbon"></div>
     </section>
@@ -933,9 +933,9 @@
 
         <div class="sheet-body">
           <div class="sheet-section-bar">
-            <h3 id="sheet-section-title" class="sheet-section-title">Hausa (Standard Boko)</h3>
+            <h3 id="sheet-section-title" class="sheet-section-title">Hausa</h3>
             <div class="seg" id="lang-seg" role="tablist" aria-label="Brief language">
-              <button class="active" id="lang-ha" onclick="setLang('ha')">Hausa (Boko)</button>
+              <button class="active" id="lang-ha" onclick="setLang('ha')">Hausa</button>
               <button id="lang-pcm" onclick="setLang('pcm')">Pidgin</button>
               <button id="lang-en" onclick="setLang('en')">English</button>
             </div>
@@ -1338,7 +1338,7 @@
       const langSeg = document.getElementById("lang-seg");
       const secTitle = document.getElementById("sheet-section-title");
       const langNames = {
-        ha: "Hausa (Standard Boko: ɓ, ɗ, ƙ, ƴ)",
+        ha: "Hausa",
         pcm: "Nigerian Pidgin",
         en: "English"
       };
@@ -1381,7 +1381,7 @@
                 <div class="tl-meta">${metaLines}</div>
                 <div class="tl-notes">
                   <div class="tl-note-row">
-                    <span class="tl-note-label">Hausa (Boko):</span>
+                    <span class="tl-note-label">Hausa:</span>
                     <div class="tl-note-text">${ha.bodyHtml || ha.headline}</div>
                   </div>
                   <div class="tl-note-row">
