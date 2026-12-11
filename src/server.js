@@ -15,6 +15,8 @@ const PORT = Number(process.env.PORT || 3000);
 const CACHE_TTL_MS = 45000;
 
 let cachedPulse = { timestamp: 0, payload: null };
+const candleCache = {};
+const SOL_USDC_POOL = "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE";
 
 function loadDotEnv() {
   const envPath = path.join(ROOT_DIR, ".env");
@@ -111,6 +113,36 @@ const server = http.createServer(async (req, res) => {
         language: selected.language,
         thread: selected.thread
       });
+    }
+    if (pathname === "/api/sol-candles") {
+      const tf = ["1m", "2h", "4h", "1d"].includes(urlObj.searchParams.get("tf")) ? urlObj.searchParams.get("tf") : "1m";
+      const now = Date.now();
+      if (candleCache[tf] && now - candleCache[tf].ts < 60000) {
+        return sendJson(res, 200, { tf, candles: candleCache[tf].candles });
+      }
+      const apiKey = process.env.COINGECKO_API_KEY || "";
+      const usePro = Boolean(apiKey && (process.env.COINGECKO_PLAN || "pro") === "pro");
+      const base = usePro ? "https://pro-api.coingecko.com/api/v3/onchain" : "https://api.geckoterminal.com/api/v2";
+      const headers = usePro ? { "x-cg-pro-api-key": apiKey, accept: "application/json" } : { accept: "application/json" };
+      let ep = `networks/solana/pools/${SOL_USDC_POOL}/ohlcv/minute?aggregate=1&limit=36`;
+      if (tf === "2h") ep = `networks/solana/pools/${SOL_USDC_POOL}/ohlcv/hour?aggregate=1&limit=72`;
+      else if (tf === "4h") ep = `networks/solana/pools/${SOL_USDC_POOL}/ohlcv/hour?aggregate=4&limit=36`;
+      else if (tf === "1d") ep = `networks/solana/pools/${SOL_USDC_POOL}/ohlcv/day?aggregate=1&limit=36`;
+      const r = await fetch(`${base}/${ep}`, { headers });
+      if (!r.ok) return sendJson(res, r.status, { error: `Upstream HTTP ${r.status}` });
+      const j = await r.json();
+      let list = (j?.data?.attributes?.ohlcv_list || []).slice().reverse();
+      if (tf === "2h" && list.length >= 2) {
+        const merged = [];
+        for (let i = 0; i < list.length; i += 2) {
+          const a = list[i], b = list[i + 1] || a;
+          merged.push([a[0], a[1], Math.max(a[2], b[2]), Math.min(a[3], b[3]), b[4], (a[5] || 0) + (b[5] || 0)]);
+        }
+        list = merged;
+      }
+      const candles = list.map(([ts, o, h, l, c, v]) => ({ ts, o, h, l, c, v }));
+      candleCache[tf] = { ts: now, candles };
+      return sendJson(res, 200, { tf, candles });
     }
     if (pathname === "/api/lookup") {
       const q = urlObj.searchParams.get("q") || "";

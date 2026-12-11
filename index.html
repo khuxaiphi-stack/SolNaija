@@ -12,22 +12,79 @@
     :root {
       --paper: #f7f8f5;
       --surface: #ffffff;
+      --sheet-bg: #fafafa;
       --subtle: #eef1ed;
+      --row-hover: #f3f6f4;
       --ink: #0f1f18;
       --ink-2: #52645b;
       --ink-3: #7d8e85;
       --emerald: #0b6e4f;
       --emerald-dark: #074f38;
       --emerald-soft: #e6f3ee;
+      --banner-bg: #0b6e4f;
       --amber: #a85507;
       --amber-soft: #fef3e2;
       --crimson: #b42318;
       --crimson-soft: #fdecec;
       --rule: #e1e7e3;
       --rule-strong: #c5d0c9;
+      --dot-rule: #dcdede;
+      --axis-line: #9fbeb3;
+      --pill-border: #a8c7bc;
+      --risk-pill-border: #dfa6a3;
+      --chart-grid: #edf0ee;
+      --candle-up: #0b6e4f;
+      --candle-down: #b42318;
       --serif: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --mono: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --paper: #0b110f;
+      --surface: #121b18;
+      --sheet-bg: #121b18;
+      --subtle: #192521;
+      --row-hover: #17231f;
+      --ink: #edf3f0;
+      --ink-2: #9fb0a7;
+      --ink-3: #6c7f76;
+      --emerald: #10a375;
+      --emerald-dark: #34d399;
+      --emerald-soft: rgba(16, 163, 117, 0.16);
+      --banner-bg: #0c4d39;
+      --amber: #f0a43c;
+      --amber-soft: rgba(240, 164, 60, 0.14);
+      --crimson: #f0645a;
+      --crimson-soft: rgba(240, 100, 90, 0.16);
+      --rule: #21302a;
+      --rule-strong: #2e423a;
+      --dot-rule: #2a3b34;
+      --axis-line: #2d5c4c;
+      --pill-border: #2c6653;
+      --risk-pill-border: #7a3430;
+      --chart-grid: #1d2b26;
+      --candle-up: #10a375;
+      --candle-down: #ef5350;
+    }
+
+    html.theme-transition,
+    html.theme-transition *,
+    html.theme-transition *::before,
+    html.theme-transition *::after {
+      transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html.theme-transition,
+      html.theme-transition *,
+      html.theme-transition *::before,
+      html.theme-transition *::after {
+        transition: none !important;
+      }
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -149,6 +206,21 @@
       background: var(--emerald);
     }
     .live-pill.snapshot::before { background: var(--amber); }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--subtle);
+      border: 1px solid var(--rule);
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .theme-btn:hover { color: var(--ink); border-color: var(--rule-strong); }
+    .theme-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     .btn {
       display: inline-flex;
@@ -439,7 +511,7 @@
       transition: background-color 0.1s ease;
     }
     tbody tr:last-child { border-bottom: none; }
-    tbody tr:hover { background: #f3f6f4; }
+    tbody tr:hover { background: var(--row-hover); }
     tbody tr.selected { background: var(--emerald-soft); }
 
     tbody td {
@@ -488,15 +560,15 @@
 
     /* Daily Brief — Editorial Timeline Sheet (Reference-Matched Design) */
     .brief-sheet {
-      background: #fafafa;
+      background: var(--sheet-bg);
       border: 1px solid var(--rule);
       border-radius: 4px;
       overflow: hidden;
-      box-shadow: 0 2px 14px rgba(15, 31, 24, 0.04);
+      box-shadow: 0 2px 14px rgba(15, 31, 24, 0.05);
     }
 
     .sheet-banner {
-      background: var(--emerald);
+      background: var(--banner-bg);
       color: #ffffff;
       padding: 2.35rem 3rem 2rem;
       position: relative;
@@ -516,7 +588,7 @@
       height: 0;
       border-left: 13px solid transparent;
       border-right: 13px solid transparent;
-      border-bottom: 13px solid #fafafa;
+      border-bottom: 13px solid var(--sheet-bg);
     }
 
     .sheet-banner-title {
@@ -543,10 +615,9 @@
       font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 0.15s ease;
     }
     .banner-pill:hover { background: rgba(255, 255, 255, 0.24); }
-    .banner-pill.active { background: #ffffff; color: var(--emerald-dark); border-color: #ffffff; font-weight: 600; }
+    .banner-pill.active { background: #ffffff; color: #074f38; border-color: #ffffff; font-weight: 600; }
 
     .sheet-body {
       padding: 2.25rem 3rem 2.5rem;
@@ -581,7 +652,7 @@
       position: relative;
       padding-bottom: 2rem;
       margin-bottom: 2rem;
-      border-bottom: 2px dotted #dcdede;
+      border-bottom: 2px dotted var(--dot-rule);
     }
 
     .tl-entry:last-of-type {
@@ -590,7 +661,6 @@
       padding-bottom: 2.25rem;
     }
 
-    /* Continuous vertical connector line passing through the 2nd column */
     .tl-axis {
       position: relative;
       display: flex;
@@ -605,7 +675,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: 1.5px;
-      background: #9fbeb3;
+      background: var(--axis-line);
     }
 
     .tl-entry:last-of-type .tl-axis::before {
@@ -616,15 +686,15 @@
       width: 15px;
       height: 15px;
       border-radius: 50%;
-      background: #fafafa;
+      background: var(--sheet-bg);
       border: 4px solid var(--emerald);
       margin-top: 3px;
       position: relative;
       z-index: 2;
     }
 
-    .tl-entry.risk-entry .tl-ring { border-color: #c25651; }
-    .tl-entry.risk-entry .tl-gutter { color: #c25651; }
+    .tl-entry.risk-entry .tl-ring { border-color: var(--crimson); }
+    .tl-entry.risk-entry .tl-gutter { color: var(--crimson); }
 
     .tl-gutter {
       text-align: right;
@@ -653,13 +723,13 @@
     .tl-title {
       font-size: 0.96rem;
       font-weight: 700;
-      color: #2b3430;
+      color: var(--ink);
       line-height: 1.35;
     }
 
     .tl-pill-btn {
       background: transparent;
-      border: 1px solid #a8c7bc;
+      border: 1px solid var(--pill-border);
       color: var(--emerald);
       border-radius: 999px;
       padding: 0.22rem 0.9rem;
@@ -667,15 +737,14 @@
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     .tl-pill-btn:hover { background: var(--emerald-soft); border-color: var(--emerald); }
-    .tl-entry.risk-entry .tl-pill-btn { border-color: #dfa6a3; color: #b42318; }
+    .tl-entry.risk-entry .tl-pill-btn { border-color: var(--risk-pill-border); color: var(--crimson); }
     .tl-entry.risk-entry .tl-pill-btn:hover { background: var(--crimson-soft); }
 
     .tl-meta {
       font-size: 0.81rem;
-      color: #6b7670;
+      color: var(--ink-2);
       line-height: 1.5;
       margin-bottom: 1.05rem;
     }
@@ -695,14 +764,14 @@
 
     .tl-note-label {
       font-size: 0.8rem;
-      color: #6b7670;
+      color: var(--ink-2);
       font-weight: 500;
     }
 
     .tl-note-text {
       font-size: 0.9rem;
       font-style: normal;
-      color: #0f1419;
+      color: var(--ink);
       line-height: 1.55;
       white-space: pre-wrap;
     }
@@ -710,7 +779,7 @@
     .num-hi {
       font-family: var(--mono);
       font-style: normal;
-      font-size: 0.84em;
+      font-size: 0.92em;
       font-weight: 600;
       color: var(--ink);
     }
@@ -733,8 +802,8 @@
     .tl-chevron {
       width: 11px;
       height: 11px;
-      border-right: 1.6px solid #7aa696;
-      border-bottom: 1.6px solid #7aa696;
+      border-right: 1.6px solid var(--axis-line);
+      border-bottom: 1.6px solid var(--axis-line);
       transform: rotate(45deg);
       margin-top: -6px;
     }
@@ -749,8 +818,8 @@
     }
 
     .sheet-footer {
-      background: #f1f2f1;
-      border-top: 1px solid #e4e7e5;
+      background: var(--subtle);
+      border-top: 1px solid var(--rule);
       padding: 1rem 3rem;
       display: flex;
       justify-content: space-between;
@@ -758,7 +827,7 @@
       flex-wrap: wrap;
       gap: 0.75rem;
       font-size: 0.78rem;
-      color: #6b7670;
+      color: var(--ink-2);
     }
 
     .brief-actions {
@@ -770,22 +839,43 @@
 
     .toast { font-size: 0.78rem; color: var(--emerald); font-weight: 600; }
 
+    /* Drawer Alert Card Styles (Restored & Theme-Aware) */
+    .post-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+    }
+    .post-body {
+      white-space: pre-wrap;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .post-footer {
+      margin-top: 0.6rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--ink-3);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--emerald);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
     @media (max-width: 720px) {
       .sheet-banner, .sheet-body, .sheet-footer { padding-left: 1.25rem; padding-right: 1.25rem; }
       .sheet-banner::after { left: 48px; }
       .tl-entry, .tl-end-row { grid-template-columns: 46px 26px 1fr; column-gap: 0.65rem; }
       .tl-note-row { grid-template-columns: 1fr; gap: 0.2rem; }
     }
-
-    .brief-actions {
-      margin-top: 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-    }
-
-    .toast { font-size: 0.8rem; color: var(--emerald); font-weight: 600; }
 
     /* Slide-Over Pool Inspector Drawer */
     .backdrop {
@@ -908,6 +998,7 @@
           <button type="submit" class="btn btn-primary" style="padding:0.3rem 0.65rem; font-size:0.78rem;">Go</button>
         </form>
         <button id="feed-pill" class="live-pill" onclick="toggleApiTray()" title="Configure CoinGecko API key or refresh source">Live feed</button>
+        <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()" aria-label="Toggle night mode" title="Toggle night mode"></button>
       </div>
     </div>
 
@@ -1096,16 +1187,48 @@
       simSellUsd: 1000,
       lookupPools: [],
       solTf: "1m",
-      solCandles: []
+      solCandles: [],
+      candleCache: {},
+      candleAbort: null
     };
 
     const SOL_USDC_POOL = "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE";
 
-    async function fetchSolCandles(tf = state.solTf) {
+    async function fetchSolCandles(tf = state.solTf, force = false) {
       const ohlcEl = document.getElementById("sol-chart-ohlc");
+      const cached = state.candleCache[tf];
+      if (!force && cached && Date.now() - cached.ts < 60000) {
+        state.solCandles = cached.candles;
+        renderSolChart();
+        return;
+      }
+
+      if (state.candleAbort) state.candleAbort.abort();
+      const controller = new AbortController();
+      state.candleAbort = controller;
+
       const plan = document.getElementById("cg-plan").value;
       const key = document.getElementById("cg-key").value.trim();
       const usePro = Boolean(key && plan === "pro");
+
+      // Prefer local Node server proxy when running via `npm start`
+      if (location.hostname === "localhost" && !key) {
+        try {
+          const pr = await fetch(`/api/sol-candles?tf=${encodeURIComponent(tf)}`, { signal: controller.signal });
+          if (pr.ok) {
+            const pj = await pr.json();
+            if (pj.candles?.length) {
+              state.candleCache[tf] = { ts: Date.now(), candles: pj.candles };
+              state.solCandles = pj.candles;
+              renderSolChart();
+              return;
+            }
+          }
+        } catch (e) {
+          if (e.name === "AbortError") return;
+        }
+      }
+
       const base = usePro ? "https://pro-api.coingecko.com/api/v3/onchain" : "https://api.geckoterminal.com/api/v2";
       const headers = usePro ? { "x-cg-pro-api-key": key, accept: "application/json" } : { accept: "application/json" };
 
@@ -1115,7 +1238,7 @@
       else if (tf === "1d") path = `networks/solana/pools/${SOL_USDC_POOL}/ohlcv/day?aggregate=1&limit=36`;
 
       try {
-        const r = await fetch(`${base}/${path}`, { headers });
+        const r = await fetch(`${base}/${path}`, { headers, signal: controller.signal });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const j = await r.json();
         let list = (j?.data?.attributes?.ohlcv_list || []).slice().reverse();
@@ -1128,10 +1251,20 @@
           }
           list = merged;
         }
-        state.solCandles = list.map(([ts, o, h, l, c, v]) => ({ ts, o, h, l, c, v }));
-        renderSolChart();
+        const candles = list.map(([ts, o, h, l, c, v]) => ({ ts, o, h, l, c, v }));
+        if (candles.length) {
+          state.candleCache[tf] = { ts: Date.now(), candles };
+          state.solCandles = candles;
+          renderSolChart();
+        }
       } catch (err) {
-        if (ohlcEl) ohlcEl.textContent = `SOL candles unavailable (${err.message})`;
+        if (err.name === "AbortError") return;
+        if (cached?.candles?.length) {
+          state.solCandles = cached.candles;
+          renderSolChart();
+        } else if (ohlcEl) {
+          ohlcEl.textContent = "SOL candles rate-limited · retry in a moment or add CoinGecko Pro key";
+        }
       }
     }
 
@@ -1178,17 +1311,23 @@
       const step = plotW / candles.length;
       const bodyW = Math.max(2.5, Math.min(8, step * 0.62));
 
+      const styles = getComputedStyle(document.documentElement);
+      const gridColor = styles.getPropertyValue("--chart-grid").trim() || "#edf0ee";
+      const labelColor = styles.getPropertyValue("--ink-3").trim() || "#7d8e85";
+      const upColor = styles.getPropertyValue("--candle-up").trim() || "#0b6e4f";
+      const downColor = styles.getPropertyValue("--candle-down").trim() || "#b42318";
+
       let out = "";
       [maxP, (maxP + minP) / 2, minP].forEach((val) => {
         const y = yOf(val).toFixed(1);
-        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#edf0ee" stroke-width="1" />`;
-        out += `<text x="${W - padR + 5}" y="${Number(y) + 3}" fill="#7d8e85" font-size="8.5" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">${fmtChartPrice(val)}</text>`;
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-width="1" />`;
+        out += `<text x="${W - padR + 5}" y="${Number(y) + 3}" fill="${labelColor}" font-size="8.5" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">${fmtChartPrice(val)}</text>`;
       });
 
       candles.forEach((c, i) => {
         const cx = padL + i * step + step / 2;
         const up = c.c >= c.o;
-        const col = up ? "#0b6e4f" : "#b42318";
+        const col = up ? upColor : downColor;
         const yH = yOf(c.h).toFixed(1);
         const yL = yOf(c.l).toFixed(1);
         const yTop = yOf(Math.max(c.o, c.c)).toFixed(1);
@@ -1812,6 +1951,35 @@
       a.download = `solnaija-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     }
+
+    const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const SUN_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+
+    function applyTheme(theme, animate = false) {
+      const root = document.documentElement;
+      if (animate) {
+        root.classList.add("theme-transition");
+        clearTimeout(window.__themeTimer);
+        window.__themeTimer = setTimeout(() => root.classList.remove("theme-transition"), 360);
+      }
+      if (theme === "dark") root.setAttribute("data-theme", "dark");
+      else root.removeAttribute("data-theme");
+      const btn = document.getElementById("theme-toggle");
+      if (btn) {
+        btn.innerHTML = theme === "dark" ? SUN_SVG : MOON_SVG;
+        btn.title = theme === "dark" ? "Switch to light mode" : "Switch to night mode";
+      }
+      if (state.solCandles.length) renderSolChart();
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      localStorage.setItem("snp_theme", next);
+      applyTheme(next, true);
+    }
+
+    const savedTheme = localStorage.getItem("snp_theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(savedTheme, false);
 
     const savedPlan = localStorage.getItem("snp_cg_plan");
     const savedKey = localStorage.getItem("snp_cg_key");
