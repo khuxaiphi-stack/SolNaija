@@ -1843,12 +1843,220 @@
 
       state.summary = nextSummary;
       state.reports = Engine.buildAllReports(state.summary);
-      setFeedPill(pillLabel, isSnap);
+
+      // Keep open Pool Inspector drawer synced with live pool metrics
+      if (state.selectedPool) {
+        const freshSelected = nextSummary.all.find((x) => x.address === state.selectedPool.address);
+        if (freshSelected) state.selectedPool = freshSelected;
+      }
+
+      // Update live rightmost SOL candle in real time
+      updateLiveSolCandle(nextSummary.market_fx.sol_usd);
+
+      setFeedPill(state.wsConnected ? "Live · Pro WebSocket" : pillLabel, isSnap);
       renderAll();
+
+      if (state.wsConnected) syncProWebSocketTokens();
 
       if (detectTicks) {
         clearTimeout(window.__flashClearTimer);
         window.__flashClearTimer = setTimeout(() => { state.priceFlash = {}; state.solFlash = ""; }, 1150);
+      }
+    }
+
+    function updateLiveSolCandle(solUsd) {
+      if (!solUsd || !state.solCandles.length) return;
+      const last = state.solCandles[state.solCandles.length - 1];
+      if (!last || last.c === solUsd) return;
+      last.c = solUsd;
+      if (solUsd > last.h) last.h = solUsd;
+      if (solUsd < last.l) last.l = solUsd;
+      renderSolChart();
+    }
+
+    // CoinGecko Pro Real-Time WebSocket Streaming (CGSimplePrice + OnchainSimpleTokenPrice)
+    let cgWs = null;
+    let cgWsKey = "";
+    let wsSubscribedSimple = false;
+    let wsSubscribedOnchain = false;
+    let wsLastTokensKey = "";
+    let wsReconnectTimer = null;
+    let wsRenderTimer = null;
+
+    function disconnectProWebSocket() {
+      clearTimeout(wsReconnectTimer);
+      clearTimeout(wsRenderTimer);
+      state.wsConnected = false;
+      wsSubscribedSimple = false;
+      wsSubscribedOnchain = false;
+      wsLastTokensKey = "";
+      cgWsKey = "";
+      if (cgWs) {
+        try { cgWs.onclose = null; cgWs.close(); } catch (_) {}
+        cgWs = null;
+      }
+    }
+
+    function syncProWebSocketTokens() {
+      if (!cgWs || cgWs.readyState !== WebSocket.OPEN || !wsSubscribedOnchain || !state.summary) return;
+      const tokens = [...new Set(
+        (state.summary.all || [])
+          .map((p) => p.base_token_address)
+          .filter((addr) => addr && addr.length >= 32)
+          .map((addr) => `solana:${addr}`)
+      )].slice(0, 40);
+      if (!tokens.length) return;
+      const key = tokens.join(",");
+      if (key === wsLastTokensKey) return;
+      wsLastTokensKey = key;
+      cgWs.send(JSON.stringify({
+        command: "message",
+        identifier: JSON.stringify({ channel: "OnchainSimpleTokenPrice" }),
+        data: JSON.stringify({ "network_id:token_addresses": tokens, action: "set_tokens" })
+      }));
+    }
+
+    function scheduleWsRender() {
+      if (wsRenderTimer) return;
+      wsRenderTimer = setTimeout(() => {
+        wsRenderTimer = null;
+        if (!state.summary) return;
+        state.reports = Engine.buildAllReports(state.summary);
+        renderStats();
+        renderTable();
+        if (state.view === "brief") renderBrief();
+        if (state.selectedPool) renderDrawer();
+        clearTimeout(window.__flashClearTimer);
+        window.__flashClearTimer = setTimeout(() => { state.priceFlash = {}; state.solFlash = ""; }, 1000);
+      }, 160);
+    }
+
+    function handleWsMessage(raw) {
+      let msg;
+      try { msg = JSON.parse(raw); } catch (_) { return; }
+      if (!msg || msg.type === "ping" || msg.type === "welcome") return;
+
+      if (msg.type === "confirm_subscription") {
+        let ch = "";
+        try { ch = JSON.parse(msg.identifier || "{}").channel || ""; } catch (_) {}
+        if (ch === "CGSimplePrice") {
+          wsSubscribedSimple = true;
+          cgWs.send(JSON.stringify({
+            command: "message",
+            identifier: JSON.stringify({ channel: "CGSimplePrice" }),
+            data: JSON.stringify({ coin_id: ["solana"], vs_currencies: ["usd"], action: "set_tokens" })
+          }));
+        } else if (ch === "OnchainSimpleTokenPrice") {
+          wsSubscribedOnchain = true;
+          wsLastTokensKey = "";
+          syncProWebSocketTokens();
+        }
+        state.wsConnected = true;
+        setFeedPill("Live · Pro WebSocket", false);
+        return;
+      }
+
+      const d = msg.message && typeof msg.message === "object" ? msg.message : msg;
+      if (!d || !state.summary) return;
+
+      // 1. Real-time SOL price stream (CGSimplePrice / C1)
+      if (d.c === "C1" && (d.i === "solana" || d.coin_id === "solana") && typeof d.p === "number" && d.p > 0) {
+        const prevSol = state.summary.market_fx.sol_usd;
+        if (d.p !== prevSol) {
+          state.solFlash = d.p > prevSol ? "flash-up" : "flash-down";
+          state.prevSolUsd = d.p;
+          const usdNgn = state.summary.market_fx.usd_ngn || 1368.47;
+          state.summary.market_fx.sol_usd = Number(d.p.toFixed(2));
+          state.summary.market_fx.sol_ngn = Math.round(d.p * usdNgn);
+          if (typeof d.pp === "number") state.summary.market_fx.sol_24h_change_pct = Number(d.pp.toFixed(2));
+          updateLiveSolCandle(d.p);
+          document.getElementById("api-msg").textContent = `Pro WebSocket live tick at ${new Date().toLocaleTimeString()} (SOL $${d.p.toFixed(2)}).`;
+          scheduleWsRender();
+        }
+        return;
+      }
+
+      // 2. Real-time Solana on-chain pool token stream (OnchainSimpleTokenPrice / G1)
+      if (d.c === "G1" && typeof d.p === "number" && d.p > 0) {
+        const ta = (d.ta || "").toLowerCase();
+        const pa = (d.pa || "").toLowerCase();
+        const usdNgn = state.summary.market_fx.usd_ngn || 1368.47;
+        let touched = false;
+
+        const updateList = (list) => {
+          for (let i = 0; i < list.length; i++) {
+            const p = list[i];
+            const matchPool = pa && p.address && p.address.toLowerCase() === pa;
+            const matchToken = ta && p.base_token_address && p.base_token_address.toLowerCase() === ta;
+            if (!matchPool && !matchToken) continue;
+
+            const prevPrice = state.prevPrices[p.address] ?? p.price_usd;
+            if (d.p !== prevPrice) {
+              state.priceFlash[p.address] = d.p > prevPrice ? "flash-up" : "flash-down";
+              state.prevPrices[p.address] = d.p;
+            }
+            const updatedRaw = {
+              ...p,
+              price_usd: d.p,
+              price_change_24h_pct: typeof d.pp === "number" ? d.pp : p.price_change_24h_pct,
+              volume_24h_usd: typeof d.v === "number" && d.v > 0 ? d.v : p.volume_24h_usd,
+              reserve_in_usd: typeof d.r === "number" && d.r > 0 ? d.r : p.reserve_in_usd
+            };
+            list[i] = Engine.analyzePool(updatedRaw, usdNgn, Date.now(), p.category);
+            if (state.selectedPool && state.selectedPool.address === p.address) {
+              state.selectedPool = list[i];
+            }
+            touched = true;
+          }
+        };
+
+        updateList(state.summary.all);
+        updateList(state.summary.trending);
+        updateList(state.summary.new_pools);
+
+        if (touched) {
+          state.summary.total_volume_24h_usd = state.summary.all.reduce((acc, x) => acc + x.volume_24h_usd, 0);
+          state.summary.high_risk_count = state.summary.all.filter((x) => x.verdict === "HIGH_RISK").length;
+          document.getElementById("api-msg").textContent = `Pro WebSocket live trade at ${new Date().toLocaleTimeString()} · ${d.ta ? d.ta.slice(0, 6) + "…" : "Solana pool"}.`;
+          scheduleWsRender();
+        }
+      }
+    }
+
+    function connectProWebSocket(key) {
+      if (!key) { disconnectProWebSocket(); return; }
+      if (cgWs && cgWsKey === key && (cgWs.readyState === WebSocket.OPEN || cgWs.readyState === WebSocket.CONNECTING)) return;
+      disconnectProWebSocket();
+      cgWsKey = key;
+      try {
+        const ws = new WebSocket(`wss://stream.coingecko.com/v1?x_cg_pro_api_key=${encodeURIComponent(key)}`);
+        cgWs = ws;
+        ws.onopen = () => {
+          if (ws !== cgWs) return;
+          ws.send(JSON.stringify({ command: "subscribe", identifier: JSON.stringify({ channel: "CGSimplePrice" }) }));
+          ws.send(JSON.stringify({ command: "subscribe", identifier: JSON.stringify({ channel: "OnchainSimpleTokenPrice" }) }));
+        };
+        ws.onmessage = (ev) => {
+          if (ws !== cgWs) return;
+          handleWsMessage(ev.data);
+        };
+        ws.onerror = () => {
+          state.wsConnected = false;
+        };
+        ws.onclose = () => {
+          if (ws !== cgWs) return;
+          state.wsConnected = false;
+          wsSubscribedSimple = false;
+          wsSubscribedOnchain = false;
+          const activePlan = document.getElementById("cg-plan")?.value;
+          const activeKey = document.getElementById("cg-key")?.value?.trim();
+          if (activePlan === "pro" && activeKey) {
+            clearTimeout(wsReconnectTimer);
+            wsReconnectTimer = setTimeout(() => connectProWebSocket(activeKey), 3500);
+          }
+        };
+      } catch (_) {
+        state.wsConnected = false;
       }
     }
 
@@ -1978,7 +2186,8 @@
     function getPollIntervalMs() {
       const plan = document.getElementById("cg-plan")?.value;
       const key = document.getElementById("cg-key")?.value?.trim();
-      return (plan === "pro" && key) ? 2500 : 10000;
+      if (plan === "pro" && key) return state.wsConnected ? 15000 : 2500;
+      return 10000;
     }
 
     function scheduleNextTick() {
@@ -1995,6 +2204,8 @@
       localStorage.setItem("snp_cg_plan", plan);
       if (key) localStorage.setItem("snp_cg_key", key);
       else localStorage.removeItem("snp_cg_key");
+      if (plan === "pro" && key) connectProWebSocket(key);
+      else disconnectProWebSocket();
       refreshMarketData(true, false).then(() => scheduleNextTick());
     }
 
@@ -2633,7 +2844,8 @@
     requestAnimationFrame(() => syncAllPills(false));
     window.addEventListener("resize", () => syncAllPills(false));
 
-    // Adaptive live ticker: 2.5s realtime stream on CoinGecko Pro, 10s on free public tier
+    // Adaptive live ticker + CoinGecko Pro WebSocket streaming when Pro key is saved
+    if (savedPlan === "pro" && savedKey) connectProWebSocket(savedKey);
     scheduleNextTick();
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) scheduleNextTick();
