@@ -2127,12 +2127,12 @@
               state.priceFlash[p.address] = d.p > prevPrice ? "flash-up" : "flash-down";
               state.prevPrices[p.address] = d.p;
             }
+            // Only stream real-time price & 24h% from token-level G1 channel;
+            // keep per-pool volume_24h_usd and reserve_in_usd strictly from the authoritative pool endpoint
             const updatedRaw = {
               ...p,
               price_usd: d.p,
-              price_change_24h_pct: typeof d.pp === "number" ? d.pp : p.price_change_24h_pct,
-              volume_24h_usd: typeof d.v === "number" && d.v > 0 ? d.v : p.volume_24h_usd,
-              reserve_in_usd: typeof d.r === "number" && d.r > 0 ? d.r : p.reserve_in_usd
+              price_change_24h_pct: typeof d.pp === "number" ? d.pp : p.price_change_24h_pct
             };
             list[i] = Engine.analyzePool(updatedRaw, usdNgn, Date.now(), p.category);
             if (state.selectedPool && state.selectedPool.address === p.address) {
@@ -2147,9 +2147,14 @@
         updateList(state.summary.new_pools);
 
         if (touched) {
-          state.summary.total_volume_24h_usd = state.summary.all.reduce((acc, x) => acc + x.volume_24h_usd, 0);
-          state.summary.high_risk_count = state.summary.all.filter((x) => x.verdict === "HIGH_RISK").length;
-          document.getElementById("api-msg").textContent = `Pro WebSocket live trade at ${new Date().toLocaleTimeString()} · ${d.ta ? d.ta.slice(0, 6) + "…" : "Solana pool"}.`;
+          const totalVolUsd = state.summary.all.reduce((acc, x) => acc + (x.volume_24h_usd || 0), 0);
+          const highRiskCount = state.summary.all.filter((x) => x.verdict === "HIGH_RISK").length;
+          if (state.summary.highlights) {
+            state.summary.highlights.total_volume_24h_usd = totalVolUsd;
+            state.summary.highlights.total_volume_24h_ngn = Math.round(totalVolUsd * usdNgn);
+            state.summary.highlights.high_risk_count = highRiskCount;
+          }
+          document.getElementById("api-msg").textContent = `Pro WebSocket live tick at ${new Date().toLocaleTimeString()} · ${d.ta ? d.ta.slice(0, 6) + "…" : "Solana pool"}.`;
           scheduleWsRender();
         }
       }
