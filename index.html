@@ -203,16 +203,85 @@
       padding: 2rem 1.75rem 4rem;
     }
 
-    /* Clean, Airy Masthead Strip (Zero Paragraph Clutter) */
+    /* Clean, Airy Masthead Strip + Live SOL Candlestick Widget */
     .summary-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 2rem;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 2.25rem;
       padding-bottom: 1.75rem;
       margin-bottom: 1.75rem;
       border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .summary-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      width: 470px;
+      max-width: 100%;
+    }
+
+    .sol-chart-box {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem 0.55rem;
+    }
+
+    .sol-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .sol-chart-ohlc {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tf-group {
+      display: inline-flex;
+      gap: 2px;
+      background: var(--subtle);
+      padding: 2px;
+      border-radius: 5px;
+    }
+
+    .tf-btn {
+      background: transparent;
+      border: none;
+      padding: 0.16rem 0.44rem;
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .tf-btn:hover { color: var(--ink); }
+    .tf-btn.active {
+      background: var(--surface);
+      color: var(--emerald-dark);
+      box-shadow: 0 1px 2px rgba(15, 31, 24, 0.08);
+    }
+
+    .sol-chart-svg {
+      width: 100%;
+      height: 92px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    @media (max-width: 960px) {
+      .summary-strip { grid-template-columns: 1fr; gap: 1.25rem; }
+      .summary-right { width: 100%; }
     }
 
     .summary-title {
@@ -864,7 +933,21 @@
         <h1 class="summary-title">Solana liquidity in Naira.</h1>
         <p class="summary-sub">On-chain pool risk &amp; multilingual briefs in Hausa, Pidgin, and English.</p>
       </div>
-      <div class="stat-ribbon" id="stat-ribbon"></div>
+      <div class="summary-right">
+        <div class="sol-chart-box">
+          <div class="sol-chart-head">
+            <span id="sol-chart-ohlc" class="sol-chart-ohlc">SOL/NGN · Loading candles…</span>
+            <div class="tf-group" role="tablist" aria-label="Solana candle timeframe">
+              <button class="tf-btn active" id="tf-1m" onclick="setSolTimeframe('1m')">1m</button>
+              <button class="tf-btn" id="tf-2h" onclick="setSolTimeframe('2h')">2h</button>
+              <button class="tf-btn" id="tf-4h" onclick="setSolTimeframe('4h')">4h</button>
+              <button class="tf-btn" id="tf-1d" onclick="setSolTimeframe('1d')">1D</button>
+            </div>
+          </div>
+          <svg id="sol-chart-svg" class="sol-chart-svg" viewBox="0 0 440 92" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="stat-ribbon" id="stat-ribbon"></div>
+      </div>
     </section>
 
     <section id="lookup-strip" class="lookup-strip" aria-live="polite">
@@ -1011,8 +1094,117 @@
       reports: null,
       selectedPool: null,
       simSellUsd: 1000,
-      lookupPools: []
+      lookupPools: [],
+      solTf: "1m",
+      solCandles: []
     };
+
+    const SOL_USDC_POOL = "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE";
+
+    async function fetchSolCandles(tf = state.solTf) {
+      const ohlcEl = document.getElementById("sol-chart-ohlc");
+      const plan = document.getElementById("cg-plan").value;
+      const key = document.getElementById("cg-key").value.trim();
+      const usePro = Boolean(key && plan === "pro");
+      const base = usePro ? "https://pro-api.coingecko.com/api/v3/onchain" : "https://api.geckoterminal.com/api/v2";
+      const headers = usePro ? { "x-cg-pro-api-key": key, accept: "application/json" } : { accept: "application/json" };
+
+      let path = `networks/solana/pools/${SOL_USDC_POOL}/ohlcv/minute?aggregate=1&limit=36`;
+      if (tf === "2h") path = `networks/solana/pools/${SOL_USDC_POOL}/ohlcv/hour?aggregate=1&limit=72`;
+      else if (tf === "4h") path = `networks/solana/pools/${SOL_USDC_POOL}/ohlcv/hour?aggregate=4&limit=36`;
+      else if (tf === "1d") path = `networks/solana/pools/${SOL_USDC_POOL}/ohlcv/day?aggregate=1&limit=36`;
+
+      try {
+        const r = await fetch(`${base}/${path}`, { headers });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const j = await r.json();
+        let list = (j?.data?.attributes?.ohlcv_list || []).slice().reverse();
+        if (tf === "2h" && list.length >= 2) {
+          const merged = [];
+          for (let i = 0; i < list.length; i += 2) {
+            const a = list[i];
+            const b = list[i + 1] || a;
+            merged.push([a[0], a[1], Math.max(a[2], b[2]), Math.min(a[3], b[3]), b[4], (a[5] || 0) + (b[5] || 0)]);
+          }
+          list = merged;
+        }
+        state.solCandles = list.map(([ts, o, h, l, c, v]) => ({ ts, o, h, l, c, v }));
+        renderSolChart();
+      } catch (err) {
+        if (ohlcEl) ohlcEl.textContent = `SOL candles unavailable (${err.message})`;
+      }
+    }
+
+    function setSolTimeframe(tf) {
+      state.solTf = tf;
+      ["1m", "2h", "4h", "1d"].forEach((k) => {
+        document.getElementById("tf-" + k)?.classList.toggle("active", k === tf);
+      });
+      fetchSolCandles(tf);
+    }
+
+    function fmtChartPrice(usdVal) {
+      const fx = state.summary?.market_fx?.usd_ngn || 1368.47;
+      if (state.currency === "ngn") return `₦${Math.round(usdVal * fx).toLocaleString("en-US")}`;
+      return `$${Number(usdVal).toFixed(2)}`;
+    }
+
+    function setOhlcHeader(candle) {
+      const el = document.getElementById("sol-chart-ohlc");
+      if (!el || !candle) return;
+      const pair = state.currency === "ngn" ? "SOL/NGN" : "SOL/USD";
+      el.textContent = `${pair} · O ${fmtChartPrice(candle.o)}  H ${fmtChartPrice(candle.h)}  L ${fmtChartPrice(candle.l)}  C ${fmtChartPrice(candle.c)}`;
+    }
+
+    function renderSolChart() {
+      const svg = document.getElementById("sol-chart-svg");
+      const candles = state.solCandles;
+      if (!svg || !candles.length) return;
+
+      const W = 440, H = 92;
+      const padL = 4, padR = 54, padT = 8, padB = 8;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      let minP = Infinity, maxP = -Infinity;
+      for (const c of candles) {
+        if (c.l < minP) minP = c.l;
+        if (c.h > maxP) maxP = c.h;
+      }
+      if (maxP <= minP) { maxP = minP * 1.002; minP = minP * 0.998; }
+      const range = maxP - minP;
+      const yOf = (val) => padT + ((maxP - val) / range) * plotH;
+
+      const step = plotW / candles.length;
+      const bodyW = Math.max(2.5, Math.min(8, step * 0.62));
+
+      let out = "";
+      [maxP, (maxP + minP) / 2, minP].forEach((val) => {
+        const y = yOf(val).toFixed(1);
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#edf0ee" stroke-width="1" />`;
+        out += `<text x="${W - padR + 5}" y="${Number(y) + 3}" fill="#7d8e85" font-size="8.5" font-family="IBM Plex Mono, monospace">${fmtChartPrice(val)}</text>`;
+      });
+
+      candles.forEach((c, i) => {
+        const cx = padL + i * step + step / 2;
+        const up = c.c >= c.o;
+        const col = up ? "#0b6e4f" : "#b42318";
+        const yH = yOf(c.h).toFixed(1);
+        const yL = yOf(c.l).toFixed(1);
+        const yTop = yOf(Math.max(c.o, c.c)).toFixed(1);
+        const yBot = yOf(Math.min(c.o, c.c)).toFixed(1);
+        const h = Math.max(1.5, Number(yBot) - Number(yTop)).toFixed(1);
+
+        out += `<g onmouseenter="setOhlcHeader(state.solCandles[${i}])">`;
+        out += `<rect x="${(cx - step / 2).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${plotH}" fill="transparent" />`;
+        out += `<line x1="${cx.toFixed(1)}" y1="${yH}" x2="${cx.toFixed(1)}" y2="${yL}" stroke="${col}" stroke-width="1.2" />`;
+        out += `<rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yTop}" width="${bodyW.toFixed(1)}" height="${h}" rx="0.8" fill="${col}" />`;
+        out += `</g>`;
+      });
+
+      svg.innerHTML = out;
+      setOhlcHeader(candles[candles.length - 1]);
+    }
 
     function esc(s) {
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1589,6 +1781,7 @@
       state.currency = c;
       ["ngn", "usd"].forEach((k) => document.getElementById("cur-" + k).classList.toggle("active", k === c));
       renderStats();
+      renderSolChart();
       renderTable();
     }
 
@@ -1627,6 +1820,7 @@
 
     applyData(FALLBACK_SNAPSHOT, "Syncing…", false);
     refreshMarketData(false);
+    fetchSolCandles("1m");
   </script>
 </body>
 </html>
