@@ -1308,6 +1308,46 @@
     .sim-preset-btn:hover { border-color: var(--emerald); color: var(--ink); }
     .sim-preset-btn.active { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald-dark); }
 
+    .sim-manual-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 6px;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
+      transition: border-color 0.16s var(--ease);
+    }
+    .sim-manual-row:focus-within { border-color: var(--emerald); }
+    .sim-manual-prefix {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      user-select: none;
+    }
+    .sim-manual-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+    }
+    .sim-manual-input::-webkit-outer-spin-button,
+    .sim-manual-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .sim-manual-input[type="number"] { -moz-appearance: textfield; }
+    .sim-manual-equiv {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
     .sim-card input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -2571,10 +2611,18 @@
       const netEl = document.getElementById("sim-net");
       const noteEl = document.getElementById("sim-note");
       const rangeEl = document.getElementById("sim-range");
+      const manualEl = document.getElementById("sim-manual-input");
+      const prefixEl = document.getElementById("sim-manual-prefix");
+      const equivEl = document.getElementById("sim-manual-equiv");
 
       if (sellEl) sellEl.textContent = isUsd
         ? `Sell ${fmtExactUsd(state.simSellUsd)} (${fmtExactNgn(sellNgn)})`
         : `Sell ${fmtExactNgn(sellNgn)} (${fmtExactUsd(state.simSellUsd)})`;
+      if (prefixEl) prefixEl.textContent = isUsd ? "$" : "₦";
+      if (equivEl) equivEl.textContent = isUsd ? `≈ ${fmtExactNgn(sellNgn)}` : `≈ ${fmtExactUsd(state.simSellUsd)}`;
+      if (manualEl && document.activeElement !== manualEl) {
+        manualEl.value = isUsd ? String(Number(state.simSellUsd.toFixed(2))) : String(sellNgn);
+      }
       if (impactEl) {
         impactEl.textContent = `~${sim.impactPct.toFixed(2)}%`;
         impactEl.className = `sim-stat-val mono ${sim.impactPct > 5 ? "neg" : "pos"}`;
@@ -2584,15 +2632,25 @@
       if (noteEl) noteEl.textContent = isUsd
         ? `Constant-product estimate (${fmtExactNgn(netNgn)} net). Verify live quotes on Jupiter.`
         : `Constant-product estimate (${fmtExactUsd(sim.netUsd)} net, −${fmtExactUsd(lossUsd)} impact). Verify live quotes on Jupiter.`;
-      if (rangeEl && Number(rangeEl.value) !== state.simSellUsd) rangeEl.value = state.simSellUsd;
+      const clampedRange = Math.max(100, Math.min(25000, Math.round(state.simSellUsd / 100) * 100));
+      if (rangeEl && Number(rangeEl.value) !== clampedRange) rangeEl.value = clampedRange;
 
       document.querySelectorAll(".sim-preset-btn").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.amt) === state.simSellUsd);
+        btn.classList.toggle("active", Math.abs(Number(btn.dataset.amt) - state.simSellUsd) < 0.01);
       });
     }
 
     function updateSlider(val) {
       state.simSellUsd = Number(val) || 1000;
+      updateSimulatorDisplay();
+    }
+
+    function updateManualAmount(rawVal) {
+      const cleaned = String(rawVal || "").replace(/,/g, "").trim();
+      const num = parseFloat(cleaned);
+      if (!Number.isFinite(num) || num <= 0) return;
+      const fx = state.summary?.market_fx?.usd_ngn || 1368.47;
+      state.simSellUsd = state.currency === "usd" ? num : (num / fx);
       updateSimulatorDisplay();
     }
 
@@ -2691,6 +2749,15 @@
           <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">
             <strong style="font-size:0.84rem;">Exit slippage simulator</strong>
             <span id="sim-sell-lbl" class="mono" style="font-size:0.82rem; font-weight:600;">${isUsd ? `Sell ${fmtExactUsd(state.simSellUsd)} (${fmtExactNgn(sellNgn)})` : `Sell ${fmtExactNgn(sellNgn)} (${fmtExactUsd(state.simSellUsd)})`}</span>
+          </div>
+          <div class="sim-manual-row">
+            <span id="sim-manual-prefix" class="sim-manual-prefix">${isUsd ? "$" : "₦"}</span>
+            <input id="sim-manual-input" class="sim-manual-input" type="number" min="1" step="any"
+              value="${isUsd ? Number(state.simSellUsd.toFixed(2)) : sellNgn}"
+              placeholder="Enter sell amount"
+              aria-label="Manual sell amount"
+              oninput="updateManualAmount(this.value)" />
+            <span id="sim-manual-equiv" class="sim-manual-equiv">${isUsd ? `≈ ${fmtExactNgn(sellNgn)}` : `≈ ${fmtExactUsd(state.simSellUsd)}`}</span>
           </div>
           <div class="sim-presets">
             ${presets.map((amt) => `<button class="sim-preset-btn ${state.simSellUsd === amt ? "active" : ""}" data-amt="${amt}" onclick="updateSlider(${amt})">$${amt >= 1000 ? (amt / 1000) + "K" : amt}</button>`).join("")}
