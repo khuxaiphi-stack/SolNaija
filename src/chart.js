@@ -23,7 +23,8 @@
     if (!ohlcEl || !candle) return;
     const pct = candle.o > 0 ? ((candle.c - candle.o) / candle.o) * 100 : 0;
     const pctStr = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
-    ohlcEl.innerHTML = `${pairLabel} · O ${formatPrice(candle.o)} H ${formatPrice(candle.h)} L ${formatPrice(candle.l)} C ${formatPrice(candle.c)} <span class="${pct >= 0 ? "pos" : "neg"}">(${pctStr})</span>`;
+    const prefix = pairLabel ? `${pairLabel} ` : "";
+    ohlcEl.innerHTML = `${prefix}O ${formatPrice(candle.o)} H ${formatPrice(candle.h)} L ${formatPrice(candle.l)} C ${formatPrice(candle.c)} <span class="${pct >= 0 ? "pos" : "neg"}">(${pctStr})</span>`;
   }
 
   function renderCandles(opts) {
@@ -83,12 +84,24 @@
 
     let out = "";
 
-    // Horizontal dashed price gridlines
+    const last = candles[candles.length - 1];
+    const liveCol = last.c >= last.o ? upColor : downColor;
+    const liveY = Math.max(padT + 7, Math.min(padT + priceH - 7, yOf(last.c)));
+    const hoverY = (hoverIdx !== null && candles[hoverIdx])
+      ? Math.max(padT + 7, Math.min(padT + priceH - 7, yOf(candles[hoverIdx].c)))
+      : null;
+
+    // Horizontal dashed price gridlines (hide axis text if colliding with live or hover pill)
     for (let g = 0; g < 4; g++) {
       const val = hiP - (range * g) / 3;
-      const y = yOf(val).toFixed(1);
+      const yNum = yOf(val);
+      const y = yNum.toFixed(1);
       out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-width="1" stroke-dasharray="2 3" />`;
-      out += `<text x="${W - padR + 6}" y="${(Number(y) + 3).toFixed(1)}" fill="${labelColor}" font-size="8.2" font-family="${font}">${formatPrice(val)}</text>`;
+      const collidesLive = Math.abs(yNum - liveY) < 13;
+      const collidesHover = hoverY !== null && Math.abs(yNum - hoverY) < 13;
+      if (!collidesLive && !collidesHover) {
+        out += `<text x="${W - padR + 6}" y="${(yNum + 3).toFixed(1)}" fill="${labelColor}" font-size="8.2" font-family="${font}">${formatPrice(val)}</text>`;
+      }
     }
 
     // Vertical time gridlines + bottom X-axis timestamps
@@ -126,9 +139,6 @@
     });
 
     // Live current price dashed line + right Y-axis price pill
-    const last = candles[candles.length - 1];
-    const liveCol = last.c >= last.o ? upColor : downColor;
-    const liveY = Math.max(padT + 7, Math.min(padT + priceH - 7, yOf(last.c)));
     out += `<line x1="${padL}" y1="${liveY.toFixed(1)}" x2="${W - padR}" y2="${liveY.toFixed(1)}" stroke="${liveCol}" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.75" />`;
     out += `<rect x="${W - padR + 2}" y="${(liveY - 7).toFixed(1)}" width="${padR - 4}" height="14" rx="3" fill="${liveCol}" />`;
     out += `<text x="${W - padR + 6}" y="${(liveY + 3).toFixed(1)}" fill="#ffffff" font-size="8" font-weight="600" font-family="${font}">${formatPrice(last.c)}</text>`;
