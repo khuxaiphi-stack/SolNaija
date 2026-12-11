@@ -165,14 +165,23 @@
     .search-box {
       display: flex;
       align-items: center;
+      gap: 0.45rem;
       background: var(--paper);
       border: 1px solid var(--rule);
       border-radius: 6px;
-      padding: 0.2rem 0.25rem 0.2rem 0.7rem;
-      width: 260px;
+      padding: 0.2rem 0.25rem 0.2rem 0.65rem;
+      width: 268px;
       transition: border-color 0.15s ease, width 0.15s ease;
     }
-    .search-box:focus-within { border-color: var(--emerald); background: var(--surface); width: 310px; }
+    .search-box:focus-within { border-color: var(--emerald); background: var(--surface); width: 316px; }
+    .search-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--ink-3);
+      flex-shrink: 0;
+      transition: color 0.15s ease;
+    }
+    .search-box:focus-within .search-icon { color: var(--emerald); }
 
     .search-box input {
       border: none;
@@ -211,16 +220,118 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
       background: var(--subtle);
       border: 1px solid var(--rule);
       color: var(--ink-2);
       cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
     }
-    .theme-btn:hover { color: var(--ink); border-color: var(--rule-strong); }
-    .theme-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-btn:hover { color: var(--ink); border-color: var(--rule-strong); background: var(--surface); }
+    .theme-btn svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .theme-btn:hover svg { transform: rotate(15deg) scale(1.06); }
+
+    .ui-icon {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      vertical-align: -2px;
+    }
+
+    .icon-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--subtle);
+      border: 1px solid var(--rule);
+      color: var(--ink-2);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.22s ease;
+    }
+    .icon-close-btn:hover {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--rule-strong);
+      transform: rotate(90deg);
+    }
+    .icon-close-btn svg { width: 15px; height: 15px; }
+
+    /* Premium External Explorer Link Cards */
+    .ext-links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+    .ext-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.68rem 0.8rem;
+      border-radius: 10px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ext-link-card:hover {
+      border-color: var(--emerald);
+      background: var(--surface);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+    .ext-link-left {
+      display: flex;
+      align-items: center;
+      gap: 0.62rem;
+      min-width: 0;
+    }
+    .ext-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ext-badge.gecko {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.26);
+      color: var(--emerald);
+    }
+    .ext-badge.solscan {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      color: #0ea5e9;
+    }
+    [data-theme="dark"] .ext-badge.solscan { color: #38bdf8; }
+    .ext-badge svg { width: 15px; height: 15px; }
+    .ext-meta { display: flex; flex-direction: column; min-width: 0; }
+    .ext-name { font-size: 0.82rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
+    .ext-sub { font-size: 0.69rem; color: var(--ink-3); line-height: 1.2; margin-top: 2px; }
+    .ext-arrow {
+      width: 15px;
+      height: 15px;
+      color: var(--ink-3);
+      flex-shrink: 0;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+    }
+    .ext-link-card:hover .ext-arrow {
+      color: var(--emerald);
+      transform: translate(2px, -2px);
+    }
 
     .btn {
       display: inline-flex;
@@ -474,13 +585,31 @@
       flex-wrap: wrap;
     }
 
+    .select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
     .select-clean {
+      appearance: none;
+      -webkit-appearance: none;
       background: var(--surface);
       border: 1px solid var(--rule-strong);
       border-radius: 6px;
-      padding: 0.38rem 0.65rem;
+      padding: 0.38rem 2rem 0.38rem 0.72rem;
       font-size: 0.8rem;
       font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .select-clean:hover, .select-clean:focus { border-color: var(--emerald); outline: none; }
+    .select-chevron {
+      position: absolute;
+      right: 0.62rem;
+      width: 13px;
+      height: 13px;
+      color: var(--ink-3);
+      pointer-events: none;
     }
 
     /* Clean 6-Column Ledger Table */
@@ -1221,6 +1350,10 @@
 
       <div class="topbar-right">
         <form class="search-box" onsubmit="handleSearchSubmit(event)">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
           <input id="pool-search" type="text" placeholder="Search ticker, mint, or pool…" aria-label="Search Solana pool or token" />
           <button type="submit" class="btn btn-primary" style="padding:0.3rem 0.65rem; font-size:0.78rem;">Go</button>
         </form>
@@ -1238,7 +1371,10 @@
         </select>
         <input id="cg-key" type="password" placeholder="Optional CoinGecko API key (stored only in this browser)" />
         <button class="btn btn-primary" onclick="saveAndFetch()">Apply</button>
-        <button class="btn btn-secondary" onclick="refreshMarketData(true)">Refresh</button>
+        <button class="btn btn-secondary" onclick="refreshMarketData(true)">
+          <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.67M13.5 2.75v2.75h-2.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Refresh
+        </button>
         <button class="btn btn-ghost" onclick="toggleApiTray()">Close</button>
         <div id="api-msg" class="api-msg">Runs live with zero key by default, or uses your private CoinGecko Analyst key if provided.</div>
       </div>
@@ -1291,12 +1427,17 @@
             <button class="active" id="cur-ngn" onclick="setCurrency('ngn')">₦ NGN</button>
             <button id="cur-usd" onclick="setCurrency('usd')">$ USD</button>
           </div>
-          <select id="sort-select" class="select-clean" onchange="setSort(this.value)" aria-label="Sort pools">
-            <option value="volume">Sort: 24h Volume</option>
-            <option value="liquidity">Sort: Liquidity</option>
-            <option value="health_asc">Sort: Highest Risk</option>
-            <option value="change">Sort: 24h Change</option>
-          </select>
+          <div class="select-wrap">
+            <select id="sort-select" class="select-clean" onchange="setSort(this.value)" aria-label="Sort pools">
+              <option value="volume">Sort: 24h Volume</option>
+              <option value="liquidity">Sort: Liquidity</option>
+              <option value="health_asc">Sort: Highest Risk</option>
+              <option value="change">Sort: 24h Change</option>
+            </select>
+            <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.5 6.25L8 9.75L11.5 6.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
         </div>
       </div>
 
@@ -1352,9 +1493,18 @@
         <div class="sheet-footer">
           <span>Huzaifa Ahmed</span>
           <div class="brief-actions">
-            <button class="tl-pill-btn" onclick="copyThread()">copy full thread</button>
-            <a id="compose-x" class="tl-pill-btn" target="_blank" rel="noopener" style="text-decoration:none;">post 1 on X</a>
-            <button class="tl-pill-btn" onclick="exportJson()">export json</button>
+            <button class="tl-pill-btn" onclick="copyThread()" style="display:inline-flex;align-items:center;gap:0.38rem;">
+              <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.25" y="5.25" width="7.5" height="8" rx="1.6" stroke="currentColor" stroke-width="1.45"/><path d="M10.5 5.25V3.85c0-.66-.54-1.2-1.2-1.2H3.95c-.66 0-1.2.54-1.2 1.2v6.1c0 .66.54 1.2 1.2 1.2h1.3" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+              copy full thread
+            </button>
+            <a id="compose-x" class="tl-pill-btn" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:0.38rem;">
+              <svg class="ui-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.46 2h2.11l-4.61 5.27L15.38 14h-4.24l-3.32-4.35L4.02 14H1.9l4.93-5.64L1.62 2h4.35l3 3.97L12.46 2zm-.74 10.78h1.17L5.32 3.16H4.07l7.65 9.62z"/></svg>
+              post 1 on X
+            </a>
+            <button class="tl-pill-btn" onclick="exportJson()" style="display:inline-flex;align-items:center;gap:0.38rem;">
+              <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.75v7.5m0 0l-2.75-2.75M8 10.25l2.75-2.75M3 12.75h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              export json
+            </button>
             <span id="brief-toast" class="toast" aria-live="polite"></span>
           </div>
         </div>
@@ -1378,7 +1528,11 @@
           <div id="d-sub" class="drawer-meta-pills"></div>
         </div>
       </div>
-      <button class="btn btn-ghost" onclick="closeDrawer()" aria-label="Close inspector">Close</button>
+      <button class="icon-close-btn" onclick="closeDrawer()" aria-label="Close inspector" title="Close">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4.25 4.25L11.75 11.75M11.75 4.25L4.25 11.75" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
     <div id="d-body" class="drawer-body"></div>
   </aside>
@@ -2235,9 +2389,47 @@
         </div>
         <div id="d-toast" class="toast" style="margin-bottom:0.75rem;"></div>
 
-        <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
-          ${p.address ? `<a class="btn btn-secondary" style="flex:1;" href="https://www.geckoterminal.com/solana/pools/${encodeURIComponent(p.address)}" target="_blank" rel="noopener">GeckoTerminal ↗</a>` : ""}
-          ${p.address ? `<a class="btn btn-secondary" style="flex:1;" href="https://solscan.io/account/${encodeURIComponent(p.address)}" target="_blank" rel="noopener">Solscan ↗</a>` : ""}
+        <div class="ext-links-grid">
+          ${p.address ? `
+            <a class="ext-link-card" href="https://www.geckoterminal.com/solana/pools/${encodeURIComponent(p.address)}" target="_blank" rel="noopener">
+              <span class="ext-link-left">
+                <span class="ext-badge gecko">
+                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <path d="M5 4v10M5 6.5h0M13 3v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <rect x="3.5" y="6.5" width="3" height="5" rx="0.9" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.35"/>
+                    <path d="M9 5v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <rect x="7.5" y="7" width="3" height="4" rx="0.9" fill="currentColor" stroke="currentColor" stroke-width="1.2"/>
+                    <rect x="11.5" y="5" width="3" height="5.5" rx="0.9" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.35"/>
+                  </svg>
+                </span>
+                <span class="ext-meta">
+                  <span class="ext-name">GeckoTerminal</span>
+                  <span class="ext-sub">Live pool chart</span>
+                </span>
+              </span>
+              <svg class="ext-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M5.25 10.75L11 5M11 5H6.25M11 5V9.75" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>` : ""}
+          ${p.address ? `
+            <a class="ext-link-card" href="https://solscan.io/account/${encodeURIComponent(p.address)}" target="_blank" rel="noopener">
+              <span class="ext-link-left">
+                <span class="ext-badge solscan">
+                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <path d="M9 2.75L14.5 5.85L9 8.95L3.5 5.85L9 2.75Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M3.5 9.15L9 12.25L14.5 9.15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M3.5 12.35L9 15.45L14.5 12.35" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="ext-meta">
+                  <span class="ext-name">Solscan</span>
+                  <span class="ext-sub">On-chain explorer</span>
+                </span>
+              </span>
+              <svg class="ext-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M5.25 10.75L11 5M11 5H6.25M11 5V9.75" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>` : ""}
         </div>
       `;
     }
@@ -2292,8 +2484,8 @@
       a.click();
     }
 
-    const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-    const SUN_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+    const MOON_SVG = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 12.4A6.75 6.75 0 0 1 7.6 3.8a6.75 6.75 0 1 0 8.6 8.6Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 3.2v2.2M13.4 4.3h2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+    const SUN_SVG = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.4v1.7M10 15.9v1.7M2.4 10h1.7M15.9 10h1.7M4.63 4.63l1.2 1.2M14.17 14.17l1.2 1.2M15.37 4.63l-1.2 1.2M5.83 14.17l-1.2 1.2" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/></svg>';
 
     function applyTheme(theme, animate = false) {
       const root = document.documentElement;
