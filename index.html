@@ -496,9 +496,10 @@
 
     .sol-chart-svg {
       width: 100%;
-      height: 92px;
+      height: 148px;
       display: block;
       cursor: crosshair;
+      user-select: none;
     }
 
     @media (max-width: 960px) {
@@ -704,6 +705,35 @@
       white-space: nowrap;
     }
 
+    .pool-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .pool-cell-text { min-width: 0; flex: 1; }
+    .token-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: var(--subtle);
+      border: 1px solid var(--rule-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      overflow: hidden;
+      position: relative;
+    }
+    .token-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .pool-name { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
     .pool-meta { font-size: 0.76rem; color: var(--ink-3); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; }
 
@@ -789,13 +819,41 @@
     }
 
     .table-hint {
-      margin-top: 0.65rem;
+      margin-top: 12px;
       font-size: 0.78rem;
       color: var(--ink-3);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 12px;
+    }
+    .pager-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pager-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease), opacity 0.16s var(--ease);
+    }
+    .pager-btn:hover:not(:disabled) { border-color: var(--emerald); color: var(--emerald-dark); }
+    .pager-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .pager-page {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--ink-2);
+      padding: 0 6px;
     }
 
     /* Daily Brief — Editorial Timeline Sheet (Reference-Matched Design) */
@@ -1568,7 +1626,8 @@
               <button class="tf-btn" id="tf-1d" onclick="setSolTimeframe('1d')">1D</button>
             </div>
           </div>
-          <svg id="sol-chart-svg" class="sol-chart-svg" viewBox="0 0 440 92" preserveAspectRatio="none"></svg>
+          <svg id="sol-chart-svg" class="sol-chart-svg" viewBox="0 0 460 148" preserveAspectRatio="none"
+            onmousemove="handleChartHover(event)" onmouseleave="clearChartHover()"></svg>
         </div>
         <div class="stat-ribbon" id="stat-ribbon"></div>
       </div>
@@ -1627,8 +1686,18 @@
         </table>
       </div>
       <div class="table-hint">
-        <span>Click any pool to simulate Naira/USD exit slippage and view its translated risk audit.</span>
-        <span id="pool-count"></span>
+        <span id="pool-count">Click any pool to inspect Naira/USD exit slippage and risk audit</span>
+        <div class="pager-controls">
+          <button id="pager-prev" class="pager-btn" onclick="goPage(-1)" disabled>
+            <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.75 4.25L6 8l3.75 3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Prev
+          </button>
+          <span id="pager-label" class="pager-page">Page 1</span>
+          <button id="pager-next" class="pager-btn" onclick="goPage(1)">
+            Next
+            <svg class="ui-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.25 4.25L10 8l-3.75 3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1744,6 +1813,8 @@
       lookupPools: [],
       solTf: "1m",
       solCandles: [],
+      chartHoverIdx: null,
+      page: 1,
       candleCache: {},
       candleAbort: null,
       prevPrices: {},
@@ -1843,11 +1914,42 @@
       return `$${Number(usdVal).toFixed(2)}`;
     }
 
+    function fmtChartTime(tsSec) {
+      if (!tsSec) return "";
+      const d = new Date(tsSec * 1000);
+      if (state.solTf === "1d") return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      return d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
+    }
+
     function setOhlcHeader(candle) {
       const el = document.getElementById("sol-chart-ohlc");
       if (!el || !candle) return;
       const pair = state.currency === "ngn" ? "SOL/NGN" : "SOL/USD";
-      el.textContent = `${pair} · O ${fmtChartPrice(candle.o)}  H ${fmtChartPrice(candle.h)}  L ${fmtChartPrice(candle.l)}  C ${fmtChartPrice(candle.c)}`;
+      const pct = candle.o > 0 ? ((candle.c - candle.o) / candle.o) * 100 : 0;
+      const pctStr = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+      el.innerHTML = `${pair} · O ${fmtChartPrice(candle.o)} H ${fmtChartPrice(candle.h)} L ${fmtChartPrice(candle.l)} C ${fmtChartPrice(candle.c)} <span class="${pct >= 0 ? "pos" : "neg"}">(${pctStr})</span>`;
+    }
+
+    function handleChartHover(ev) {
+      const svg = document.getElementById("sol-chart-svg");
+      const candles = state.solCandles;
+      if (!svg || !candles.length) return;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const relX = ((ev.clientX - rect.left) / rect.width) * 460;
+      const padL = 6, padR = 62, plotW = 460 - padL - padR;
+      const idx = Math.max(0, Math.min(candles.length - 1, Math.floor(((relX - padL) / plotW) * candles.length)));
+      if (state.chartHoverIdx !== idx) {
+        state.chartHoverIdx = idx;
+        renderSolChart();
+      }
+    }
+
+    function clearChartHover() {
+      if (state.chartHoverIdx !== null) {
+        state.chartHoverIdx = null;
+        renderSolChart();
+      }
     }
 
     function renderSolChart() {
@@ -1855,54 +1957,105 @@
       const candles = state.solCandles;
       if (!svg || !candles.length) return;
 
-      const W = 440, H = 92;
-      const padL = 4, padR = 54, padT = 8, padB = 8;
+      const W = 460, H = 148;
+      const padL = 6, padR = 62, padT = 10, padB = 18;
       const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
+      const totalH = H - padT - padB;
+      const priceH = totalH * 0.78;
+      const volH = totalH * 0.2;
+      const volBottom = padT + totalH;
 
-      let minP = Infinity, maxP = -Infinity;
+      let minP = Infinity, maxP = -Infinity, maxV = 0;
       for (const c of candles) {
         if (c.l < minP) minP = c.l;
         if (c.h > maxP) maxP = c.h;
+        if ((c.v || 0) > maxV) maxV = c.v || 0;
       }
       if (maxP <= minP) { maxP = minP * 1.002; minP = minP * 0.998; }
-      const range = maxP - minP;
-      const yOf = (val) => padT + ((maxP - val) / range) * plotH;
+      const pPad = (maxP - minP) * 0.06;
+      const loP = minP - pPad, hiP = maxP + pPad;
+      const range = hiP - loP;
+      const yOf = (val) => padT + ((hiP - val) / range) * priceH;
 
       const step = plotW / candles.length;
-      const bodyW = Math.max(2.5, Math.min(8, step * 0.62));
+      const bodyW = Math.max(3, Math.min(9, step * 0.64));
 
       const gridColor = "var(--chart-grid)";
       const labelColor = "var(--ink-3)";
       const upColor = "var(--candle-up)";
       const downColor = "var(--candle-down)";
+      const font = "Inter, -apple-system, BlinkMacSystemFont, sans-serif";
 
       let out = "";
-      [maxP, (maxP + minP) / 2, minP].forEach((val) => {
-        const y = yOf(val).toFixed(1);
-        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-width="1" />`;
-        out += `<text x="${W - padR + 5}" y="${Number(y) + 3}" fill="${labelColor}" font-size="8.5" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">${fmtChartPrice(val)}</text>`;
-      });
 
+      // Horizontal dashed price gridlines (4 levels)
+      for (let g = 0; g < 4; g++) {
+        const val = hiP - (range * g) / 3;
+        const y = yOf(val).toFixed(1);
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-width="1" stroke-dasharray="2 3" />`;
+        out += `<text x="${W - padR + 6}" y="${(Number(y) + 3).toFixed(1)}" fill="${labelColor}" font-size="8.5" font-family="${font}">${fmtChartPrice(val)}</text>`;
+      }
+
+      // Vertical time gridlines + bottom X-axis timestamps
+      const xTicks = [0, Math.floor(candles.length * 0.33), Math.floor(candles.length * 0.66), candles.length - 1];
+      const seenX = new Set();
+      for (const idx of xTicks) {
+        if (idx < 0 || idx >= candles.length || seenX.has(idx)) continue;
+        seenX.add(idx);
+        const cx = (padL + idx * step + step / 2).toFixed(1);
+        out += `<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${volBottom}" stroke="${gridColor}" stroke-width="1" stroke-dasharray="2 3" />`;
+        const anchor = idx === 0 ? "start" : idx === candles.length - 1 ? "end" : "middle";
+        out += `<text x="${cx}" y="${H - 4}" text-anchor="${anchor}" fill="${labelColor}" font-size="8" font-family="${font}">${fmtChartTime(candles[idx].ts)}</text>`;
+      }
+
+      // Volume histogram bars + Candlesticks
       candles.forEach((c, i) => {
         const cx = padL + i * step + step / 2;
         const up = c.c >= c.o;
         const col = up ? upColor : downColor;
+        const isHover = state.chartHoverIdx === i;
+
+        if (maxV > 0 && c.v > 0) {
+          const vh = Math.max(1.5, (c.v / maxV) * volH);
+          out += `<rect x="${(cx - bodyW / 2).toFixed(1)}" y="${(volBottom - vh).toFixed(1)}" width="${bodyW.toFixed(1)}" height="${vh.toFixed(1)}" rx="0.8" fill="${col}" fill-opacity="${isHover ? 0.55 : 0.24}" />`;
+        }
+
         const yH = yOf(c.h).toFixed(1);
         const yL = yOf(c.l).toFixed(1);
         const yTop = yOf(Math.max(c.o, c.c)).toFixed(1);
         const yBot = yOf(Math.min(c.o, c.c)).toFixed(1);
-        const h = Math.max(1.5, Number(yBot) - Number(yTop)).toFixed(1);
+        const h = Math.max(1.8, Number(yBot) - Number(yTop)).toFixed(1);
 
-        out += `<g onmouseenter="setOhlcHeader(state.solCandles[${i}])">`;
-        out += `<rect x="${(cx - step / 2).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${plotH}" fill="transparent" />`;
-        out += `<line x1="${cx.toFixed(1)}" y1="${yH}" x2="${cx.toFixed(1)}" y2="${yL}" stroke="${col}" stroke-width="1.2" />`;
-        out += `<rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yTop}" width="${bodyW.toFixed(1)}" height="${h}" rx="0.8" fill="${col}" />`;
-        out += `</g>`;
+        out += `<line x1="${cx.toFixed(1)}" y1="${yH}" x2="${cx.toFixed(1)}" y2="${yL}" stroke="${col}" stroke-width="${isHover ? 1.6 : 1.2}" />`;
+        out += `<rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yTop}" width="${bodyW.toFixed(1)}" height="${h}" rx="1" fill="${col}" fill-opacity="${isHover ? 1 : 0.92}" />`;
       });
 
+      // DEXScreener-style live current price dashed line + right Y-axis price pill
+      const last = candles[candles.length - 1];
+      const liveUp = last.c >= last.o;
+      const liveCol = liveUp ? upColor : downColor;
+      const liveY = Math.max(padT + 6, Math.min(padT + priceH - 6, yOf(last.c)));
+      out += `<line x1="${padL}" y1="${liveY.toFixed(1)}" x2="${W - padR}" y2="${liveY.toFixed(1)}" stroke="${liveCol}" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.75" />`;
+      out += `<rect x="${W - padR + 2}" y="${(liveY - 7).toFixed(1)}" width="${padR - 4}" height="14" rx="3" fill="${liveCol}" />`;
+      out += `<text x="${W - padR + 6}" y="${(liveY + 3).toFixed(1)}" fill="#ffffff" font-size="8.2" font-weight="600" font-family="${font}">${fmtChartPrice(last.c)}</text>`;
+
+      // Interactive hover crosshair + floating price/time tags
+      const activeIdx = state.chartHoverIdx;
+      if (activeIdx !== null && candles[activeIdx]) {
+        const hc = candles[activeIdx];
+        const hx = padL + activeIdx * step + step / 2;
+        const hy = Math.max(padT + 6, Math.min(padT + priceH - 6, yOf(hc.c)));
+        out += `<line x1="${hx.toFixed(1)}" y1="${padT}" x2="${hx.toFixed(1)}" y2="${volBottom}" stroke="var(--ink-3)" stroke-width="0.9" stroke-dasharray="2 2" />`;
+        out += `<line x1="${padL}" y1="${hy.toFixed(1)}" x2="${W - padR}" y2="${hy.toFixed(1)}" stroke="var(--ink-3)" stroke-width="0.9" stroke-dasharray="2 2" />`;
+        out += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="2.6" fill="var(--ink)" />`;
+        out += `<rect x="${W - padR + 2}" y="${(hy - 7).toFixed(1)}" width="${padR - 4}" height="14" rx="3" fill="var(--ink)" />`;
+        out += `<text x="${W - padR + 6}" y="${(hy + 3).toFixed(1)}" fill="var(--surface)" font-size="8.2" font-weight="600" font-family="${font}">${fmtChartPrice(hc.c)}</text>`;
+        setOhlcHeader(hc);
+      } else {
+        setOhlcHeader(last);
+      }
+
       svg.innerHTML = out;
-      setOhlcHeader(candles[candles.length - 1]);
     }
 
     function esc(s) {
@@ -2198,16 +2351,17 @@
     }
 
     async function fetchLive(plan, key, silent = false) {
+      const pg = state.page || 1;
       let fxUrl = "https://api.coingecko.com/api/v3/simple/price?ids=solana,usd-coin&vs_currencies=usd,ngn&include_24hr_change=true";
-      let trendUrl = "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?include=dex&page=1";
-      let newUrl = "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?include=dex&page=1";
+      let trendUrl = `https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?include=dex,base_token&page=${pg}`;
+      let newUrl = `https://api.geckoterminal.com/api/v2/networks/solana/new_pools?include=dex,base_token&page=${pg}`;
       let headers = { accept: "application/json" };
       let label = "Live · CoinGecko";
 
       if (key && plan === "pro") {
         fxUrl = "https://pro-api.coingecko.com/api/v3/simple/price?ids=solana,usd-coin&vs_currencies=usd,ngn&include_24hr_change=true";
-        trendUrl = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/trending_pools?include=dex&page=1";
-        newUrl = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/new_pools?include=dex&page=1";
+        trendUrl = `https://pro-api.coingecko.com/api/v3/onchain/networks/solana/trending_pools?include=dex,base_token&page=${pg}`;
+        newUrl = `https://pro-api.coingecko.com/api/v3/onchain/networks/solana/new_pools?include=dex,base_token&page=${pg}`;
         headers = { "x-cg-pro-api-key": key, accept: "application/json" };
         label = "Live · CoinGecko Pro · Realtime";
       } else if (key && plan === "demo") {
@@ -2461,7 +2615,37 @@
       requestAnimationFrame(() => syncPill(document.querySelector("#d-body .seg"), false));
     }
 
+    function tokenAvatarHtml(p) {
+      const sym = String(p.symbol || p.name || "?").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "?";
+      if (p.image_url) {
+        return `<span class="token-avatar"><img src="${esc(p.image_url)}" alt="${esc(p.symbol || "")}" loading="lazy" onerror="this.parentElement.textContent='${esc(sym)}'" /></span>`;
+      }
+      return `<span class="token-avatar">${esc(sym)}</span>`;
+    }
+
+    function updatePagerUi() {
+      const prevBtn = document.getElementById("pager-prev");
+      const nextBtn = document.getElementById("pager-next");
+      const lbl = document.getElementById("pager-label");
+      if (prevBtn) prevBtn.disabled = state.page <= 1;
+      if (nextBtn) nextBtn.disabled = state.page >= 10;
+      if (lbl) lbl.textContent = `Page ${state.page}`;
+    }
+
+    async function goPage(delta) {
+      const next = Math.max(1, Math.min(10, state.page + delta));
+      if (next === state.page) return;
+      state.page = next;
+      updatePagerUi();
+      const tbody = document.getElementById("pool-tbody");
+      if (tbody) tbody.style.opacity = "0.55";
+      await refreshMarketData(true, false);
+      if (tbody) tbody.style.opacity = "1";
+      document.querySelector(".table-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
     function renderTable(inPlace = false) {
+      updatePagerUi();
       let list = (state.summary?.all || []).filter((p) => {
         if (state.filter === "trending") return p.category === "trending";
         if (state.filter === "new") return p.category === "new";
@@ -2476,7 +2660,7 @@
         return b.volume_24h_usd - a.volume_24h_usd;
       });
 
-      document.getElementById("pool-count").textContent = `${list.length} pools`;
+      document.getElementById("pool-count").textContent = `Page ${state.page} · ${list.length} pools · Click any row to inspect exit slippage`;
       const tbody = document.getElementById("pool-tbody");
 
       if (!list.length) {
@@ -2550,8 +2734,13 @@
         return `
           <tr data-addr="${esc(p.address)}" class="${sel ? "selected" : ""}" onclick="selectPool('${esc(p.address)}')">
             <td>
-              <div class="pool-name">${esc(p.name)}</div>
-              <div class="pool-meta">${esc(p.dex)} · ${p.age_label}</div>
+              <div class="pool-cell">
+                ${tokenAvatarHtml(p)}
+                <div class="pool-cell-text">
+                  <div class="pool-name">${esc(p.name)}</div>
+                  <div class="pool-meta">${esc(p.dex)} · ${p.age_label}</div>
+                </div>
+              </div>
             </td>
             <td class="num mono"><span data-f="price" class="price-cell ${flashCls}">${isNgn ? p.formatted.price_ngn : p.formatted.price_usd}</span></td>
             <td data-f="chg" class="num mono ${chCls}">${p.formatted.change_24h}</td>

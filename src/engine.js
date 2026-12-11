@@ -72,6 +72,8 @@
     const baseName = rawName.split("/")[0].trim();
     const baseTokenId = item?.relationships?.base_token?.data?.id || "";
     const baseTokenAddress = baseTokenId.replace(/^solana_/, "");
+    const rawImg = includedMap[baseTokenId]?.attributes?.image_url || "";
+    const imageUrl = rawImg && !rawImg.includes("missing.png") ? rawImg : "";
 
     return {
       id: item?.id || `solana_${attr.address || Math.random().toString(36).slice(2)}`,
@@ -80,6 +82,7 @@
       dex: dexName,
       address: attr.address || "",
       base_token_address: baseTokenAddress,
+      image_url: imageUrl,
       price_usd: parseFloat(attr.base_token_price_usd || "0") || 0,
       price_change_1h_pct: parseFloat(attr.price_change_percentage?.h1 || "0") || 0,
       price_change_6h_pct: parseFloat(attr.price_change_percentage?.h6 || "0") || 0,
