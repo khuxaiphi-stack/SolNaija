@@ -2545,9 +2545,55 @@
       document.getElementById("drawer").classList.remove("open");
     }
 
+    function fmtExactNgn(val) {
+      return "₦" + Math.round(Number(val) || 0).toLocaleString("en-US");
+    }
+
+    function fmtExactUsd(val) {
+      const n = Number(val) || 0;
+      return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateSimulatorDisplay() {
+      const p = state.selectedPool;
+      if (!p) return;
+      const fx = state.summary?.market_fx?.usd_ngn || 1368.47;
+      const sim = Engine.estimateExitImpact(p.reserve_in_usd, state.simSellUsd);
+      const sellNgn = Math.round(state.simSellUsd * fx);
+      const netNgn = Math.round(sim.netUsd * fx);
+      const lossNgn = Math.max(0, sellNgn - netNgn);
+      const lossUsd = Math.max(0, Number((state.simSellUsd - sim.netUsd).toFixed(2)));
+      const isUsd = state.currency === "usd";
+
+      const sellEl = document.getElementById("sim-sell-lbl");
+      const impactEl = document.getElementById("sim-impact");
+      const lossEl = document.getElementById("sim-loss");
+      const netEl = document.getElementById("sim-net");
+      const noteEl = document.getElementById("sim-note");
+      const rangeEl = document.getElementById("sim-range");
+
+      if (sellEl) sellEl.textContent = isUsd
+        ? `Sell ${fmtExactUsd(state.simSellUsd)} (${fmtExactNgn(sellNgn)})`
+        : `Sell ${fmtExactNgn(sellNgn)} (${fmtExactUsd(state.simSellUsd)})`;
+      if (impactEl) {
+        impactEl.textContent = `~${sim.impactPct.toFixed(2)}%`;
+        impactEl.className = `sim-stat-val mono ${sim.impactPct > 5 ? "neg" : "pos"}`;
+      }
+      if (lossEl) lossEl.textContent = isUsd ? fmtExactUsd(lossUsd) : fmtExactNgn(lossNgn);
+      if (netEl) netEl.textContent = isUsd ? fmtExactUsd(sim.netUsd) : fmtExactNgn(netNgn);
+      if (noteEl) noteEl.textContent = isUsd
+        ? `Constant-product estimate (${fmtExactNgn(netNgn)} net). Verify live quotes on Jupiter.`
+        : `Constant-product estimate (${fmtExactUsd(sim.netUsd)} net, −${fmtExactUsd(lossUsd)} impact). Verify live quotes on Jupiter.`;
+      if (rangeEl && Number(rangeEl.value) !== state.simSellUsd) rangeEl.value = state.simSellUsd;
+
+      document.querySelectorAll(".sim-preset-btn").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.amt) === state.simSellUsd);
+      });
+    }
+
     function updateSlider(val) {
       state.simSellUsd = Number(val) || 1000;
-      renderDrawer();
+      updateSimulatorDisplay();
     }
 
     function renderDrawer() {
@@ -2555,9 +2601,11 @@
       if (!p) return;
       const fx = state.summary?.market_fx?.usd_ngn || 1368.47;
       const sim = Engine.estimateExitImpact(p.reserve_in_usd, state.simSellUsd);
-      const sellNgn = state.simSellUsd * fx;
-      const netNgn = sim.netUsd * fx;
-      const lossNgn = sellNgn - netNgn;
+      const sellNgn = Math.round(state.simSellUsd * fx);
+      const netNgn = Math.round(sim.netUsd * fx);
+      const lossNgn = Math.max(0, sellNgn - netNgn);
+      const lossUsd = Math.max(0, Number((state.simSellUsd - sim.netUsd).toFixed(2)));
+      const isUsd = state.currency === "usd";
       const alertText = Engine.buildSinglePoolAlert(p, state.lang);
 
       const headEl = document.getElementById("drawer-head");
@@ -2614,29 +2662,29 @@
         </div>
 
         <div class="sim-card">
-          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">
             <strong style="font-size:0.84rem;">Exit slippage simulator</strong>
-            <span class="mono" style="font-size:0.82rem; font-weight:700;">Sell ${Engine.formatUsd(state.simSellUsd)} (${Engine.formatNgn(sellNgn)})</span>
+            <span id="sim-sell-lbl" class="mono" style="font-size:0.82rem; font-weight:600;">${isUsd ? `Sell ${fmtExactUsd(state.simSellUsd)} (${fmtExactNgn(sellNgn)})` : `Sell ${fmtExactNgn(sellNgn)} (${fmtExactUsd(state.simSellUsd)})`}</span>
           </div>
           <div class="sim-presets">
-            ${presets.map((amt) => `<button class="sim-preset-btn ${state.simSellUsd === amt ? "active" : ""}" onclick="updateSlider(${amt})">$${amt >= 1000 ? (amt / 1000) + "K" : amt}</button>`).join("")}
+            ${presets.map((amt) => `<button class="sim-preset-btn ${state.simSellUsd === amt ? "active" : ""}" data-amt="${amt}" onclick="updateSlider(${amt})">$${amt >= 1000 ? (amt / 1000) + "K" : amt}</button>`).join("")}
           </div>
-          <input type="range" min="100" max="25000" step="100" value="${state.simSellUsd}" oninput="updateSlider(this.value)" />
+          <input id="sim-range" type="range" min="100" max="25000" step="100" value="${state.simSellUsd}" oninput="updateSlider(this.value)" />
           <div class="sim-summary-grid">
             <div>
               <span class="sim-stat-lbl">Price impact</span>
-              <span class="sim-stat-val mono ${sim.impactPct > 5 ? "neg" : "pos"}">~${sim.impactPct}%</span>
+              <span id="sim-impact" class="sim-stat-val mono ${sim.impactPct > 5 ? "neg" : "pos"}">~${sim.impactPct.toFixed(2)}%</span>
             </div>
             <div>
               <span class="sim-stat-lbl">Slippage loss</span>
-              <span class="sim-stat-val mono neg">${Engine.formatNgn(lossNgn)}</span>
+              <span id="sim-loss" class="sim-stat-val mono neg">${isUsd ? fmtExactUsd(lossUsd) : fmtExactNgn(lossNgn)}</span>
             </div>
             <div>
               <span class="sim-stat-lbl">Est. net received</span>
-              <span class="sim-stat-val mono">${Engine.formatNgn(netNgn)}</span>
+              <span id="sim-net" class="sim-stat-val mono">${isUsd ? fmtExactUsd(sim.netUsd) : fmtExactNgn(netNgn)}</span>
             </div>
           </div>
-          <div style="font-size:0.72rem; color:var(--ink-3); margin-top:0.55rem;">Constant-product estimate (${Engine.formatUsd(sim.netUsd)} net). Verify live quotes on Jupiter.</div>
+          <div id="sim-note" style="font-size:0.72rem; color:var(--ink-3); margin-top:0.55rem;">${isUsd ? `Constant-product estimate (${fmtExactNgn(netNgn)} net). Verify live quotes on Jupiter.` : `Constant-product estimate (${fmtExactUsd(sim.netUsd)} net, −${fmtExactUsd(lossUsd)} impact). Verify live quotes on Jupiter.`}</div>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
@@ -2756,6 +2804,7 @@
       renderStats();
       renderSolChart();
       renderTable();
+      if (state.selectedPool) updateSimulatorDisplay();
     }
 
     function setSort(s) { state.sort = s; renderTable(); }
