@@ -417,222 +417,296 @@
       gap: 0.5rem;
     }
 
-    /* Focused Daily Brief View — Editorial Thread & Row-Aligned Matrix */
-    .brief-wrap { max-width: 780px; }
-    .brief-wrap.wide { max-width: 100%; }
+    /* Daily Brief — Editorial Timeline Sheet (Reference-Matched Design) */
+    .brief-sheet {
+      background: #fafafa;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 2px 14px rgba(15, 31, 24, 0.04);
+    }
 
-    .thread-timeline {
+    .sheet-banner {
+      background: var(--emerald);
+      color: #ffffff;
+      padding: 2.35rem 3rem 2rem;
       position: relative;
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
       gap: 1rem;
-      padding-left: 1.5rem;
     }
 
-    .thread-timeline::before {
+    .sheet-banner::after {
       content: "";
       position: absolute;
-      left: 0.42rem;
-      top: 1.4rem;
-      bottom: 1.4rem;
-      width: 2px;
-      background: var(--rule-strong);
+      bottom: 0;
+      left: 118px;
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-bottom: 13px solid #fafafa;
     }
 
-    .post-card {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      padding: 1.2rem 1.35rem;
+    .sheet-banner-title {
+      font-family: var(--sans);
+      font-size: 2rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
     }
 
-    .post-card::before {
-      content: "";
-      position: absolute;
-      left: -1.35rem;
-      top: 1.45rem;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 2px solid var(--emerald);
+    .sheet-banner-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
-    .post-card.risk-beat { border-left: 3px solid var(--crimson); }
-    .post-card.risk-beat::before { border-color: var(--crimson); }
+    .banner-pill {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 999px;
+      padding: 0.32rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .banner-pill:hover { background: rgba(255, 255, 255, 0.24); }
+    .banner-pill.active { background: #ffffff; color: var(--emerald-dark); border-color: #ffffff; font-weight: 600; }
 
-    .post-head {
+    .sheet-body {
+      padding: 2.25rem 3rem 2.5rem;
+    }
+
+    .sheet-section-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2.1rem;
     }
 
-    .beat-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--emerald-dark);
-      letter-spacing: 0.01em;
+    .sheet-section-title {
+      font-family: var(--sans);
+      font-size: 1.28rem;
+      font-weight: 400;
+      color: var(--emerald);
+      letter-spacing: -0.01em;
     }
-    .post-card.risk-beat .beat-label { color: var(--crimson); }
 
-    .post-title {
-      font-size: 0.98rem;
+    /* Timeline Entries */
+    .tl-list {
+      position: relative;
+    }
+
+    .tl-entry {
+      display: grid;
+      grid-template-columns: 74px 36px 1fr;
+      column-gap: 1rem;
+      position: relative;
+      padding-bottom: 2rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px dotted #dcdede;
+    }
+
+    .tl-entry:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 2.25rem;
+    }
+
+    /* Continuous vertical connector line passing through the 2nd column */
+    .tl-axis {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .tl-axis::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      bottom: -2.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1.5px;
+      background: #9fbeb3;
+    }
+
+    .tl-entry:last-of-type .tl-axis::before {
+      bottom: 0.1rem;
+    }
+
+    .tl-ring {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fafafa;
+      border: 4px solid var(--emerald);
+      margin-top: 3px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tl-entry.risk-entry .tl-ring { border-color: #c25651; }
+    .tl-entry.risk-entry .tl-gutter { color: #c25651; }
+
+    .tl-gutter {
+      text-align: right;
+      font-size: 0.82rem;
+      line-height: 1.3;
+      color: var(--emerald);
+      padding-top: 1px;
+    }
+
+    .tl-gutter-sub {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    .tl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .tl-title {
+      font-size: 0.96rem;
       font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 0.4rem;
+      color: #2b3430;
       line-height: 1.35;
     }
 
-    .post-body {
+    .tl-pill-btn {
+      background: transparent;
+      border: 1px solid #a8c7bc;
+      color: var(--emerald);
+      border-radius: 999px;
+      padding: 0.22rem 0.9rem;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .tl-pill-btn:hover { background: var(--emerald-soft); border-color: var(--emerald); }
+    .tl-entry.risk-entry .tl-pill-btn { border-color: #dfa6a3; color: #b42318; }
+    .tl-entry.risk-entry .tl-pill-btn:hover { background: var(--crimson-soft); }
+
+    .tl-meta {
+      font-size: 0.81rem;
+      color: #6b7670;
+      line-height: 1.5;
+      margin-bottom: 1.05rem;
+    }
+
+    .tl-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .tl-note-row {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 1rem;
+      align-items: baseline;
+    }
+
+    .tl-note-label {
+      font-size: 0.8rem;
+      color: #6b7670;
+      font-weight: 500;
+    }
+
+    .tl-note-text {
+      font-size: 0.84rem;
+      font-style: italic;
+      color: #46524c;
+      line-height: 1.65;
       white-space: pre-wrap;
-      font-size: 0.9rem;
-      line-height: 1.62;
-      color: var(--ink-2);
     }
 
     .num-hi {
       font-family: var(--mono);
-      font-size: 0.85em;
+      font-style: normal;
+      font-size: 0.84em;
       font-weight: 600;
       color: var(--ink);
     }
 
-    .post-footer {
-      margin-top: 0.85rem;
-      padding-top: 0.6rem;
-      border-top: 1px solid var(--rule);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.75rem;
-      color: var(--ink-3);
-      font-family: var(--mono);
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--emerald);
-      font-family: var(--sans);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .link-btn:hover { text-decoration: underline; }
-
-    /* Row-Aligned Editorial Comparison Matrix */
-    .matrix-card {
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      overflow-x: auto;
-    }
-
-    .matrix-grid {
+    .tl-end-row {
       display: grid;
-      grid-template-columns: 152px repeat(3, minmax(240px, 1fr));
-      min-width: 880px;
+      grid-template-columns: 74px 36px 1fr;
+      column-gap: 1rem;
+      align-items: start;
+      margin-top: -0.35rem;
     }
 
-    .matrix-head {
-      background: var(--paper);
-      padding: 0.9rem 1.15rem;
-      border-bottom: 1px solid var(--rule-strong);
-      border-right: 1px solid var(--rule);
+    .tl-arrow-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--emerald);
+    }
+
+    .tl-chevron {
+      width: 11px;
+      height: 11px;
+      border-right: 1.6px solid #7aa696;
+      border-bottom: 1.6px solid #7aa696;
+      transform: rotate(45deg);
+      margin-top: -6px;
+    }
+
+    .tl-end-caption {
+      font-size: 0.72rem;
+      color: var(--emerald);
+      text-align: center;
+      margin-top: 0.45rem;
+      line-height: 1.25;
+      width: 96px;
+    }
+
+    .sheet-footer {
+      background: #f1f2f1;
+      border-top: 1px solid #e4e7e5;
+      padding: 1rem 3rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.5rem;
-    }
-    .matrix-head:nth-child(4n) { border-right: none; }
-
-    .matrix-lang-name {
-      font-weight: 700;
-      font-size: 0.86rem;
-      color: var(--ink);
-    }
-    .matrix-lang-sub {
-      font-size: 0.72rem;
-      color: var(--ink-3);
-      display: block;
-      margin-top: 1px;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      color: #6b7670;
     }
 
-    .matrix-rail {
-      padding: 1.15rem 1.1rem;
-      border-bottom: 1px solid var(--rule);
-      border-right: 1px solid var(--rule);
-      background: #fafbfa;
+    .brief-actions {
       display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: 0.25rem;
-    }
-
-    .matrix-rail.risk-row {
-      border-left: 3px solid var(--crimson);
-      background: #fdf8f8;
-    }
-
-    .rail-num {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--ink-3);
-    }
-
-    .rail-name {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.3;
-    }
-    .matrix-rail.risk-row .rail-name { color: var(--crimson); }
-
-    .matrix-cell {
-      padding: 1.15rem 1.2rem;
-      border-bottom: 1px solid var(--rule);
-      border-right: 1px solid var(--rule);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.7rem;
-      transition: background-color 0.12s ease;
-    }
-    .matrix-cell:nth-child(4n) { border-right: none; }
-    .matrix-cell:hover { background: #f8faf9; }
-    .matrix-cell.risk-row { background: #fffcfc; }
-    .matrix-cell.risk-row:hover { background: #fef6f6; }
-
-    .cell-title {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 0.38rem;
-      line-height: 1.35;
-    }
-
-    .cell-body {
-      font-size: 0.84rem;
-      color: var(--ink-2);
-      line-height: 1.58;
-      white-space: pre-wrap;
-    }
-
-    .cell-meta {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-family: var(--mono);
-      font-size: 0.71rem;
-      color: var(--ink-3);
-      padding-top: 0.45rem;
-      border-top: 1px solid #eef2ef;
+      gap: 0.6rem;
+      flex-wrap: wrap;
     }
 
-    .matrix-grid > :nth-last-child(-n+4) { border-bottom: none; }
+    .toast { font-size: 0.78rem; color: var(--emerald); font-weight: 600; }
+
+    @media (max-width: 720px) {
+      .sheet-banner, .sheet-body, .sheet-footer { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .sheet-banner::after { left: 48px; }
+      .tl-entry, .tl-end-row { grid-template-columns: 46px 26px 1fr; column-gap: 0.65rem; }
+      .tl-note-row { grid-template-columns: 1fr; gap: 0.2rem; }
+    }
 
     .brief-actions {
       margin-top: 1.25rem;
@@ -846,30 +920,39 @@
       </div>
     </section>
 
-    <!-- VIEW 2: MULTILINGUAL DAILY BRIEF -->
+    <!-- VIEW 2: MULTILINGUAL DAILY BRIEF (EDITORIAL TIMELINE SHEET) -->
     <section id="view-brief" class="view-panel">
-      <div class="toolbar">
-        <div class="seg" id="lang-seg" role="tablist" aria-label="Brief language">
-          <button class="active" id="lang-ha" onclick="setLang('ha')">Hausa (Boko)</button>
-          <button id="lang-pcm" onclick="setLang('pcm')">Nigerian Pidgin</button>
-          <button id="lang-en" onclick="setLang('en')">English</button>
-        </div>
-
-        <div class="toolbar-right">
-          <div class="seg" role="tablist" aria-label="Layout mode">
-            <button class="active" id="mode-single" onclick="setBriefMode('single')">Single thread</button>
-            <button id="mode-compare" onclick="setBriefMode('compare')">Compare all 3</button>
+      <div class="brief-sheet">
+        <div class="sheet-banner">
+          <h2 class="sheet-banner-title">SolNaija Daily Brief</h2>
+          <div class="sheet-banner-controls">
+            <button class="banner-pill active" id="mode-single" onclick="setBriefMode('single')">Single language</button>
+            <button class="banner-pill" id="mode-compare" onclick="setBriefMode('compare')">Compare all 3</button>
           </div>
         </div>
-      </div>
 
-      <div id="brief-wrap" class="brief-wrap">
-        <div id="brief-content"></div>
-        <div class="brief-actions">
-          <button class="btn btn-primary" onclick="copyThread()">Copy 5-post thread</button>
-          <a id="compose-x" class="btn btn-secondary" target="_blank" rel="noopener">Post 1 on X</a>
-          <button class="btn btn-secondary" onclick="exportJson()">Export JSON</button>
-          <span id="brief-toast" class="toast" aria-live="polite"></span>
+        <div class="sheet-body">
+          <div class="sheet-section-bar">
+            <h3 id="sheet-section-title" class="sheet-section-title">Hausa (Standard Boko)</h3>
+            <div class="seg" id="lang-seg" role="tablist" aria-label="Brief language">
+              <button class="active" id="lang-ha" onclick="setLang('ha')">Hausa (Boko)</button>
+              <button id="lang-pcm" onclick="setLang('pcm')">Pidgin</button>
+              <button id="lang-en" onclick="setLang('en')">English</button>
+            </div>
+          </div>
+
+          <div id="brief-content"></div>
+        </div>
+
+        <div class="sheet-footer">
+          <span>Huzaifa Ahmed</span>
+          <div class="brief-actions">
+            <button class="tl-pill-btn" onclick="copyThread()">copy full thread</button>
+            <a id="compose-x" class="tl-pill-btn" target="_blank" rel="noopener" style="text-decoration:none;">post 1 on X</a>
+            <button class="tl-pill-btn" onclick="exportJson()">export json</button>
+            <span id="brief-toast" class="toast" aria-live="polite"></span>
+          </div>
+          <span id="sheet-date"></span>
         </div>
       </div>
     </section>
@@ -1251,84 +1334,123 @@
     }
 
     function renderBrief() {
-      const wrap = document.getElementById("brief-wrap");
       const box = document.getElementById("brief-content");
       const langSeg = document.getElementById("lang-seg");
+      const secTitle = document.getElementById("sheet-section-title");
+      const langNames = {
+        ha: "Hausa (Standard Boko: ɓ, ɗ, ƙ, ƴ)",
+        pcm: "Nigerian Pidgin",
+        en: "English"
+      };
+      const fx = state.summary.market_fx;
+      const h = state.summary.highlights;
+      const beatMeta = [
+        `SOL Spot: ₦${Math.round(fx.sol_ngn).toLocaleString("en-US")} ($${Number(fx.sol_usd).toFixed(2)}) · 1 USD ≈ ₦${Math.round(fx.usd_ngn).toLocaleString("en-US")}\n${h.total_pools_scanned} Solana pools screened · ${h.high_risk_count} flagged High Risk`,
+        h.top_gainer ? `${h.top_gainer.name} · ${h.top_gainer.dex}\n24h Change: ${h.top_gainer.formatted.change_24h} · Liquidity: ${h.top_gainer.formatted.reserve_ngn}` : "",
+        h.top_liquid ? `${h.top_liquid.name} · ${h.top_liquid.dex}\nReserves: ${h.top_liquid.formatted.reserve_ngn} (${h.top_liquid.formatted.reserve_usd}) · Health ${h.top_liquid.health_score}/100` : "",
+        h.highest_risk ? `${h.highest_risk.name} · ${h.highest_risk.dex}\nHealth ${h.highest_risk.health_score}/100 · Vol/Liq ${h.highest_risk.vol_liq_ratio}x · Est. $1k sell: ~${h.highest_risk.est_impact_1k_pct}%` : "",
+        `Data Source: CoinGecko On-Chain API\nDeterministic Templates · Zero LLM Hallucination`
+      ];
+
+      document.getElementById("sheet-date").textContent = `Generated ${new Date(state.summary.generated_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
 
       if (state.briefMode === "compare") {
-        wrap.classList.add("wide");
-        langSeg.style.visibility = "hidden";
-        const langs = [
-          { code: "ha", name: "Hausa", sub: "Standard Boko (ɓ, ɗ, ƙ, ƴ)" },
-          { code: "pcm", name: "Nigerian Pidgin", sub: "Conversational market desk" },
-          { code: "en", name: "English", sub: "Institutional summary" }
-        ];
+        langSeg.style.display = "none";
+        secTitle.textContent = "All 3 Languages — Parallel Dispatch";
 
-        let html = `<div class="matrix-card"><div class="matrix-grid">`;
-        html += `<div class="matrix-head"><span class="matrix-lang-name" style="color:var(--ink-2);">Section</span></div>`;
-        for (const l of langs) {
-          html += `
-            <div class="matrix-head">
-              <div>
-                <span class="matrix-lang-name">${l.name}</span>
-                <span class="matrix-lang-sub">${l.sub}</span>
-              </div>
-              <button class="link-btn" onclick="copyThreadByLang('${l.code}')">Copy all</button>
-            </div>
-          `;
-        }
-
-        const rowCount = Math.max(state.reports.ha.thread.length, state.reports.pcm.thread.length, state.reports.en.thread.length);
+        const rowCount = state.reports.ha.thread.length;
+        let html = `<div class="tl-list">`;
         for (let i = 0; i < rowCount; i++) {
           const beat = BEATS[i] || { num: `0${i + 1}`, name: `Post ${i + 1}` };
-          const riskCls = beat.isRisk ? " risk-row" : "";
+          const ha = formatRichPost(state.reports.ha.thread[i] || "");
+          const pcm = formatRichPost(state.reports.pcm.thread[i] || "");
+          const en = formatRichPost(state.reports.en.thread[i] || "");
+          const metaLines = (beatMeta[i] || "").split("\n").map(esc).join("<br/>");
           html += `
-            <div class="matrix-rail${riskCls}">
-              <span class="rail-num">${beat.num} / 0${rowCount}</span>
-              <span class="rail-name">${beat.name}</span>
-            </div>
-          `;
-          for (const l of langs) {
-            const raw = state.reports[l.code].thread[i] || "";
-            const { headline, bodyHtml } = formatRichPost(raw);
-            html += `
-              <div class="matrix-cell${riskCls}">
-                <div>
-                  <div class="cell-title">${headline}</div>
-                  <div class="cell-body">${bodyHtml}</div>
-                </div>
-                <div class="cell-meta">
-                  <span>${raw.length} / 280 chars</span>
-                  <button class="link-btn" onclick="copyPostByLang('${l.code}', ${i})">Copy</button>
-                </div>
+            <article class="tl-entry${beat.isRisk ? " risk-entry" : ""}">
+              <div class="tl-gutter">
+                Post ${beat.num}
+                <span class="tl-gutter-sub">of 0${rowCount}</span>
               </div>
-            `;
-          }
-        }
-        html += `</div></div>`;
-        box.innerHTML = html;
-      } else {
-        wrap.classList.remove("wide");
-        langSeg.style.visibility = "visible";
-        const posts = state.reports[state.lang].thread;
-        box.innerHTML = `<div class="thread-timeline">${posts.map((t, i) => {
-          const beat = BEATS[i] || { num: `0${i + 1}`, name: `Post ${i + 1}` };
-          const { headline, bodyHtml } = formatRichPost(t);
-          return `
-            <article class="post-card${beat.isRisk ? " risk-beat" : ""}">
-              <div class="post-head">
-                <span class="beat-label">${beat.num} · ${beat.name}</span>
-                <span class="mono" style="font-size:0.73rem; color:var(--ink-3);">${t.length} / 280</span>
-              </div>
-              <div class="post-title">${headline}</div>
-              <div class="post-body">${bodyHtml}</div>
-              <div class="post-footer">
-                <span>Post ${i + 1} of ${posts.length}</span>
-                <button class="link-btn" onclick="copyPost(${i})">Copy post</button>
+              <div class="tl-axis"><div class="tl-ring"></div></div>
+              <div>
+                <div class="tl-head">
+                  <div class="tl-title">${beat.name}</div>
+                  <button class="tl-pill-btn" onclick="copyPost(${i})">copy ${state.lang.toUpperCase()} post</button>
+                </div>
+                <div class="tl-meta">${metaLines}</div>
+                <div class="tl-notes">
+                  <div class="tl-note-row">
+                    <span class="tl-note-label">Hausa (Boko):</span>
+                    <div class="tl-note-text">${ha.bodyHtml || ha.headline}</div>
+                  </div>
+                  <div class="tl-note-row">
+                    <span class="tl-note-label">Pidgin:</span>
+                    <div class="tl-note-text">${pcm.bodyHtml || pcm.headline}</div>
+                  </div>
+                  <div class="tl-note-row">
+                    <span class="tl-note-label">English:</span>
+                    <div class="tl-note-text">${en.bodyHtml || en.headline}</div>
+                  </div>
+                </div>
               </div>
             </article>
           `;
-        }).join("")}</div>`;
+        }
+        html += `
+          <div class="tl-end-row">
+            <div></div>
+            <div class="tl-arrow-wrap">
+              <div class="tl-chevron"></div>
+              <div class="tl-end-caption">ready for<br/>X thread</div>
+            </div>
+            <div></div>
+          </div>
+        </div>`;
+        box.innerHTML = html;
+      } else {
+        langSeg.style.display = "inline-flex";
+        secTitle.textContent = langNames[state.lang];
+        const posts = state.reports[state.lang].thread;
+        let html = `<div class="tl-list">`;
+        posts.forEach((raw, i) => {
+          const beat = BEATS[i] || { num: `0${i + 1}`, name: `Post ${i + 1}` };
+          const { headline, bodyHtml } = formatRichPost(raw);
+          const metaLines = (beatMeta[i] || "").split("\n").map(esc).join("<br/>");
+          html += `
+            <article class="tl-entry${beat.isRisk ? " risk-entry" : ""}">
+              <div class="tl-gutter">
+                Post ${beat.num}
+                <span class="tl-gutter-sub">${raw.length} ch</span>
+              </div>
+              <div class="tl-axis"><div class="tl-ring"></div></div>
+              <div>
+                <div class="tl-head">
+                  <div class="tl-title">${headline}</div>
+                  <button class="tl-pill-btn" onclick="copyPost(${i})">copy post</button>
+                </div>
+                <div class="tl-meta">${metaLines}</div>
+                <div class="tl-notes">
+                  <div class="tl-note-row">
+                    <span class="tl-note-label">Dispatch ${beat.num}:</span>
+                    <div class="tl-note-text">${bodyHtml || headline}</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        });
+        html += `
+          <div class="tl-end-row">
+            <div></div>
+            <div class="tl-arrow-wrap">
+              <div class="tl-chevron"></div>
+              <div class="tl-end-caption">end of<br/>thread</div>
+            </div>
+            <div></div>
+          </div>
+        </div>`;
+        box.innerHTML = html;
       }
 
       document.getElementById("compose-x").href = `https://x.com/intent/tweet?text=${encodeURIComponent(state.reports[state.lang].thread[0] || "")}`;
