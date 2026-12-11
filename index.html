@@ -2636,28 +2636,54 @@
 
       const presets = [100, 1000, 5000, 10000];
 
+      // Non-destructive in-place update when the same pool & language are already mounted
+      // so live WebSocket/Pro ticks NEVER interrupt dragging the exit-slippage slider
+      if (state.renderedDrawerPool === p.address && state.renderedDrawerLang === state.lang && document.getElementById("sim-range")) {
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        const setHtml = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+        setTxt("d-price-val", p.formatted.price_ngn);
+        setHtml("d-price-sub", `${p.formatted.price_usd} <span class="${p.price_change_24h_pct >= 0 ? "pos" : "neg"}">(${p.formatted.change_24h})</span>`);
+        setTxt("d-res-val", p.formatted.reserve_ngn);
+        setTxt("d-res-sub", p.formatted.reserve_usd);
+        const volEl = document.getElementById("d-vol-val");
+        if (volEl) { volEl.textContent = `${p.vol_liq_ratio}x`; volEl.className = `d-val ${p.vol_liq_ratio > 20 ? "neg" : ""}`; }
+        setTxt("d-vol-sub", `${p.formatted.volume_24h_usd} vol`);
+        setTxt("d-flow-val", (p.buys_24h + p.sells_24h).toLocaleString());
+        setTxt("d-flow-sub", `${p.buys_24h.toLocaleString()}B / ${p.sells_24h.toLocaleString()}S`);
+        const barEl = document.getElementById("d-flow-bar");
+        if (barEl) barEl.style.width = `${p.buy_pressure_pct}%`;
+        setHtml("d-risk-list", flagsHtml);
+        setTxt("d-alert-body", alertText);
+        setTxt("d-alert-len", `${alertText.length} / 280 chars`);
+        updateSimulatorDisplay();
+        return;
+      }
+
+      state.renderedDrawerPool = p.address;
+      state.renderedDrawerLang = state.lang;
+
       document.getElementById("d-body").innerHTML = `
         <div class="d-grid">
           <div class="d-cell">
             <div class="d-label">Token price</div>
-            <div class="d-val">${p.formatted.price_ngn}</div>
-            <div class="d-sub">${p.formatted.price_usd} <span class="${p.price_change_24h_pct >= 0 ? "pos" : "neg"}">(${p.formatted.change_24h})</span></div>
+            <div id="d-price-val" class="d-val">${p.formatted.price_ngn}</div>
+            <div id="d-price-sub" class="d-sub">${p.formatted.price_usd} <span class="${p.price_change_24h_pct >= 0 ? "pos" : "neg"}">(${p.formatted.change_24h})</span></div>
           </div>
           <div class="d-cell">
             <div class="d-label">Pool reserves</div>
-            <div class="d-val">${p.formatted.reserve_ngn}</div>
-            <div class="d-sub">${p.formatted.reserve_usd}</div>
+            <div id="d-res-val" class="d-val">${p.formatted.reserve_ngn}</div>
+            <div id="d-res-sub" class="d-sub">${p.formatted.reserve_usd}</div>
           </div>
           <div class="d-cell">
             <div class="d-label">24h volume / liq</div>
-            <div class="d-val ${p.vol_liq_ratio > 20 ? "neg" : ""}">${p.vol_liq_ratio}x</div>
-            <div class="d-sub">${p.formatted.volume_24h_usd} vol</div>
+            <div id="d-vol-val" class="d-val ${p.vol_liq_ratio > 20 ? "neg" : ""}">${p.vol_liq_ratio}x</div>
+            <div id="d-vol-sub" class="d-sub">${p.formatted.volume_24h_usd} vol</div>
           </div>
           <div class="d-cell">
             <div class="d-label">24h order flow</div>
-            <div class="d-val">${(p.buys_24h + p.sells_24h).toLocaleString()}</div>
-            <div class="d-sub">${p.buys_24h.toLocaleString()}B / ${p.sells_24h.toLocaleString()}S</div>
-            <div class="flow-track"><div class="flow-fill" style="width:${p.buy_pressure_pct}%;"></div></div>
+            <div id="d-flow-val" class="d-val">${(p.buys_24h + p.sells_24h).toLocaleString()}</div>
+            <div id="d-flow-sub" class="d-sub">${p.buys_24h.toLocaleString()}B / ${p.sells_24h.toLocaleString()}S</div>
+            <div class="flow-track"><div id="d-flow-bar" class="flow-fill" style="width:${p.buy_pressure_pct}%;"></div></div>
           </div>
         </div>
 
@@ -2695,12 +2721,12 @@
             <button class="${state.lang === "en" ? "active" : ""}" onclick="setLang('en')">EN</button>
           </div>
         </div>
-        <ul class="risk-list">${flagsHtml}</ul>
+        <ul id="d-risk-list" class="risk-list">${flagsHtml}</ul>
 
         <div class="post-card" style="padding:0.9rem 1rem; margin-bottom:0.8rem;">
-          <div class="post-body" style="font-size:0.82rem;">${esc(alertText)}</div>
+          <div id="d-alert-body" class="post-body" style="font-size:0.82rem;">${esc(alertText)}</div>
           <div class="post-footer">
-            <span>${alertText.length} / 280 chars</span>
+            <span id="d-alert-len">${alertText.length} / 280 chars</span>
             <button class="link-btn" onclick="copyPoolAlert()">Copy alert</button>
           </div>
         </div>
