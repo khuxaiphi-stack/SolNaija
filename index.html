@@ -777,8 +777,8 @@
       padding: 0.16rem 0.42rem;
       display: inline-block;
     }
-    .flash-up { animation: tickUp 1.4s ease-out; }
-    .flash-down { animation: tickDown 1.4s ease-out; }
+    .flash-up { animation: tickUp 1.1s ease-out; }
+    .flash-down { animation: tickDown 1.1s ease-out; }
 
     @keyframes livePulse {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -1847,7 +1847,8 @@
       renderAll();
 
       if (detectTicks) {
-        setTimeout(() => { state.priceFlash = {}; state.solFlash = ""; }, 1500);
+        clearTimeout(window.__flashClearTimer);
+        window.__flashClearTimer = setTimeout(() => { state.priceFlash = {}; state.solFlash = ""; }, 1150);
       }
     }
 
@@ -1863,7 +1864,7 @@
         trendUrl = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/trending_pools?include=dex&page=1";
         newUrl = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/new_pools?include=dex&page=1";
         headers = { "x-cg-pro-api-key": key, accept: "application/json" };
-        label = "Live · CoinGecko Pro";
+        label = "Live · CoinGecko Pro · Realtime";
       } else if (key && plan === "demo") {
         headers = { "x-cg-demo-api-key": key, accept: "application/json" };
         label = "Live · CoinGecko Demo";
@@ -1943,31 +1944,49 @@
     }
 
     async function refreshMarketData(force = false, silent = false) {
+      if (silent && state.isPolling) return;
+      state.isPolling = true;
       if (!silent) setFeedPill("Syncing…", false);
       const plan = document.getElementById("cg-plan").value;
       const key = document.getElementById("cg-key").value.trim();
 
-      if (location.hostname === "localhost" && !key) {
-        try {
-          const r = await fetch(`/api/pulse${force ? "?refresh=1" : ""}`);
-          if (r.ok) {
-            const d = await r.json();
-            applyData({ ...d.summary, trending_pools: d.summary.trending, new_pools: d.summary.new_pools }, d.apiKeyConfigured ? "Live · Pro Proxy" : "Live · CoinGecko", false, silent);
-            return;
-          }
-        } catch (_) {}
-      }
-
       try {
+        if (location.hostname === "localhost" && !key) {
+          try {
+            const r = await fetch(`/api/pulse${force ? "?refresh=1" : ""}`);
+            if (r.ok) {
+              const d = await r.json();
+              applyData({ ...d.summary, trending_pools: d.summary.trending, new_pools: d.summary.new_pools }, d.apiKeyConfigured ? "Live · Pro Proxy" : "Live · CoinGecko", false, silent);
+              return;
+            }
+          } catch (_) {}
+        }
+
         const { snapshot, label } = await fetchLive(plan, key, silent);
         applyData(snapshot, label, false, silent);
-        document.getElementById("api-msg").textContent = `Synced live Solana pools at ${new Date().toLocaleTimeString()}.`;
+        document.getElementById("api-msg").textContent = `Synced live Solana pools at ${new Date().toLocaleTimeString()}${plan === "pro" && key ? " (realtime 2.5s stream)" : ""}.`;
       } catch (err) {
         if (!silent) {
           applyData(FALLBACK_SNAPSHOT, "Offline snapshot", true, false);
           document.getElementById("api-msg").textContent = `Live feed unreachable (${err.message}); displaying captured Dec 11 Solana pools.`;
         }
+      } finally {
+        state.isPolling = false;
       }
+    }
+
+    function getPollIntervalMs() {
+      const plan = document.getElementById("cg-plan")?.value;
+      const key = document.getElementById("cg-key")?.value?.trim();
+      return (plan === "pro" && key) ? 2500 : 10000;
+    }
+
+    function scheduleNextTick() {
+      clearTimeout(window.__pollTimer);
+      window.__pollTimer = setTimeout(async () => {
+        if (!document.hidden) await refreshMarketData(false, true);
+        scheduleNextTick();
+      }, getPollIntervalMs());
     }
 
     function saveAndFetch() {
@@ -1976,7 +1995,7 @@
       localStorage.setItem("snp_cg_plan", plan);
       if (key) localStorage.setItem("snp_cg_key", key);
       else localStorage.removeItem("snp_cg_key");
-      refreshMarketData(true);
+      refreshMarketData(true, false).then(() => scheduleNextTick());
     }
 
     async function handleSearchSubmit(e) {
@@ -2614,10 +2633,11 @@
     requestAnimationFrame(() => syncAllPills(false));
     window.addEventListener("resize", () => syncAllPills(false));
 
-    // Live 10-second background price ticker with subtle green/red flash on price changes
-    setInterval(() => {
-      if (!document.hidden) refreshMarketData(false, true);
-    }, 10000);
+    // Adaptive live ticker: 2.5s realtime stream on CoinGecko Pro, 10s on free public tier
+    scheduleNextTick();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) scheduleNextTick();
+    });
   </script>
 </body>
 </html>
