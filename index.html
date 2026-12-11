@@ -662,7 +662,14 @@
       overflow-x: auto;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    table { width: 100%; min-width: 780px; table-layout: fixed; border-collapse: collapse; font-size: 0.87rem; }
+
+    thead th:nth-child(1) { width: 26%; }
+    thead th:nth-child(2) { width: 13%; }
+    thead th:nth-child(3) { width: 11%; }
+    thead th:nth-child(4) { width: 15%; }
+    thead th:nth-child(5) { width: 18%; }
+    thead th:nth-child(6) { width: 17%; }
 
     thead th {
       text-align: left;
@@ -691,8 +698,8 @@
       white-space: nowrap;
     }
 
-    .pool-name { font-weight: 600; color: var(--ink); }
-    .pool-meta { font-size: 0.76rem; color: var(--ink-3); margin-top: 1px; }
+    .pool-name { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+    .pool-meta { font-size: 0.76rem; color: var(--ink-3); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; }
 
     .mono {
       font-family: var(--mono);
