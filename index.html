@@ -7,7 +7,7 @@
   <meta name="description" content="Solana on-chain liquidity in Naira and USD, with daily Hausa (Boko), Nigerian Pidgin, and English market briefs via CoinGecko." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --paper: #f7f8f5;
@@ -27,7 +27,7 @@
       --rule-strong: #c5d0c9;
       --serif: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --mono: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1182,7 +1182,7 @@
       [maxP, (maxP + minP) / 2, minP].forEach((val) => {
         const y = yOf(val).toFixed(1);
         out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#edf0ee" stroke-width="1" />`;
-        out += `<text x="${W - padR + 5}" y="${Number(y) + 3}" fill="#7d8e85" font-size="8.5" font-family="IBM Plex Mono, monospace">${fmtChartPrice(val)}</text>`;
+        out += `<text x="${W - padR + 5}" y="${Number(y) + 3}" fill="#7d8e85" font-size="8.5" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">${fmtChartPrice(val)}</text>`;
       });
 
       candles.forEach((c, i) => {
