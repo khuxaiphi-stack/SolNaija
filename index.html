@@ -538,15 +538,71 @@
     .verdict {
       display: inline-flex;
       align-items: center;
-      padding: 0.22rem 0.58rem;
-      border-radius: 4px;
+      gap: 0.42rem;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
       font-family: var(--mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
     }
-    .v-healthy { background: var(--emerald-soft); color: var(--emerald-dark); }
-    .v-watch { background: var(--amber-soft); color: var(--amber); }
-    .v-risk { background: var(--crimson-soft); color: var(--crimson); }
+    .verdict-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .verdict-pct {
+      font-weight: 700;
+      padding-left: 0.36rem;
+      margin-left: 0.08rem;
+      border-left: 1px solid currentColor;
+      opacity: 0.92;
+    }
+    .v-healthy {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border-color: rgba(16, 163, 117, 0.28);
+    }
+    .v-healthy .verdict-dot { background: var(--emerald); box-shadow: 0 0 6px rgba(16, 163, 117, 0.55); }
+    .v-watch {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(240, 164, 60, 0.3);
+    }
+    .v-watch .verdict-dot { background: var(--amber); box-shadow: 0 0 6px rgba(240, 164, 60, 0.5); }
+    .v-risk {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border-color: rgba(240, 100, 90, 0.3);
+    }
+    .v-risk .verdict-dot { background: var(--crimson); box-shadow: 0 0 6px rgba(240, 100, 90, 0.55); }
+
+    /* Subtle 10s Live Price Tick Flash Animations */
+    @keyframes tickUp {
+      0% { background-color: rgba(16, 163, 117, 0.28); color: var(--emerald-dark); }
+      100% { background-color: transparent; }
+    }
+    @keyframes tickDown {
+      0% { background-color: rgba(240, 100, 90, 0.28); color: var(--crimson); }
+      100% { background-color: transparent; }
+    }
+    .price-cell {
+      border-radius: 5px;
+      padding: 0.16rem 0.42rem;
+      display: inline-block;
+    }
+    .flash-up { animation: tickUp 1.4s ease-out; }
+    .flash-down { animation: tickDown 1.4s ease-out; }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-pill:not(.snapshot)::before {
+      animation: livePulse 2.4s ease-in-out infinite;
+    }
 
     .table-hint {
       margin-top: 0.65rem;
@@ -568,16 +624,32 @@
     }
 
     .sheet-banner {
-      background: var(--banner-bg);
+      background:
+        radial-gradient(circle at 82% 18%, rgba(52, 211, 153, 0.24), transparent 44%),
+        radial-gradient(circle at 14% 88%, rgba(4, 38, 28, 0.55), transparent 52%),
+        linear-gradient(125deg, #063a2a 0%, #0b6e4f 54%, #0f8a64 100%);
       color: #ffffff;
-      padding: 2.35rem 3rem 2rem;
+      padding: 2.25rem 3rem 2.15rem;
       position: relative;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 1.25rem;
+      overflow: hidden;
     }
+
+    .sheet-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    .sheet-banner > * { position: relative; z-index: 2; }
 
     .sheet-banner::after {
       content: "";
@@ -589,35 +661,79 @@
       border-left: 13px solid transparent;
       border-right: 13px solid transparent;
       border-bottom: 13px solid var(--sheet-bg);
+      z-index: 3;
+    }
+
+    .sheet-banner-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.71rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 0.4rem;
+    }
+
+    .sheet-banner-kicker::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #6ee7b7;
+      box-shadow: 0 0 8px #6ee7b7;
     }
 
     .sheet-banner-title {
       font-family: var(--sans);
-      font-size: 2rem;
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
+      font-size: 1.95rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
     }
 
-    .sheet-banner-controls {
+    .sheet-banner-meta {
+      margin-top: 0.55rem;
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
       flex-wrap: wrap;
     }
 
-    .banner-pill {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.32);
+    .banner-chip {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      padding: 0.22rem 0.65rem;
       border-radius: 999px;
-      padding: 0.32rem 0.85rem;
+    }
+
+    .sheet-banner-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      border-radius: 999px;
+    }
+
+    .banner-pill {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.84);
+      border: none;
+      border-radius: 999px;
+      padding: 0.34rem 0.9rem;
       font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
     }
-    .banner-pill:hover { background: rgba(255, 255, 255, 0.24); }
-    .banner-pill.active { background: #ffffff; color: #074f38; border-color: #ffffff; font-weight: 600; }
+    .banner-pill:hover { color: #ffffff; }
+    .banner-pill.active { background: #ffffff; color: #063a2a; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
 
     .sheet-body {
       padding: 2.25rem 3rem 2.5rem;
@@ -891,30 +1007,77 @@
       position: fixed;
       top: 0;
       right: 0;
-      width: min(460px, 100vw);
+      width: min(480px, 100vw);
       height: 100vh;
       background: var(--surface);
       border-left: 1px solid var(--rule-strong);
-      box-shadow: -12px 0 36px rgba(15, 31, 24, 0.12);
+      box-shadow: -18px 0 48px rgba(0, 0, 0, 0.24);
       z-index: 70;
       transform: translateX(100%);
-      transition: transform 0.2s ease;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
     }
     .drawer.open { transform: translateX(0); }
 
     .drawer-head {
-      padding: 1.2rem 1.4rem;
+      padding: 1.35rem 1.5rem 1.25rem;
       border-bottom: 1px solid var(--rule);
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 1rem;
+      background: linear-gradient(180deg, var(--emerald-soft) 0%, transparent 100%);
+    }
+    .drawer-head.risk-head {
+      background: linear-gradient(180deg, var(--crimson-soft) 0%, transparent 100%);
+    }
+    .drawer-head.watch-head {
+      background: linear-gradient(180deg, var(--amber-soft) 0%, transparent 100%);
+    }
+
+    .drawer-head-left {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+    }
+
+    .health-ring-wrap {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+    }
+    .health-ring-wrap svg { width: 54px; height: 54px; transform: rotate(-90deg); }
+    .health-ring-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .drawer-meta-pills {
+      display: flex;
+      gap: 0.38rem;
+      flex-wrap: wrap;
+      margin-top: 0.32rem;
+    }
+    .d-meta-pill {
+      font-size: 0.71rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      background: var(--subtle);
+      border: 1px solid var(--rule);
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
     }
 
     .drawer-body {
-      padding: 1.25rem 1.4rem 2rem;
+      padding: 1.35rem 1.5rem 2.25rem;
       overflow-y: auto;
       flex: 1;
     }
@@ -922,28 +1085,92 @@
     .d-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.7rem;
-      margin-bottom: 1.2rem;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
     }
 
     .d-cell {
       background: var(--paper);
       border: 1px solid var(--rule);
-      border-radius: 6px;
-      padding: 0.72rem 0.85rem;
+      border-radius: 10px;
+      padding: 0.85rem 0.95rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
-    .d-label { font-size: 0.74rem; color: var(--ink-2); }
-    .d-val { font-family: var(--mono); font-size: 0.98rem; font-weight: 600; margin-top: 0.18rem; }
-    .d-sub { font-family: var(--mono); font-size: 0.74rem; color: var(--ink-3); }
+    .d-label { font-size: 0.72rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0.02em; text-transform: uppercase; }
+    .d-val { font-family: var(--mono); font-size: 1.06rem; font-weight: 700; margin-top: 0.28rem; color: var(--ink); }
+    .d-sub { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); margin-top: 0.12rem; }
+
+    .flow-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--crimson-soft);
+      overflow: hidden;
+      margin-top: 0.45rem;
+    }
+    .flow-fill {
+      height: 100%;
+      background: var(--emerald);
+      border-radius: 999px;
+    }
 
     .sim-card {
       background: var(--paper);
       border: 1px solid var(--rule-strong);
-      border-radius: 6px;
-      padding: 0.95rem 1.05rem;
-      margin-bottom: 1.2rem;
+      border-radius: 12px;
+      padding: 1.05rem 1.15rem;
+      margin-bottom: 1.3rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
-    .sim-card input[type="range"] { width: 100%; accent-color: var(--emerald); margin: 0.6rem 0; }
+    .sim-presets {
+      display: flex;
+      gap: 0.35rem;
+      margin: 0.65rem 0 0.55rem;
+    }
+    .sim-preset-btn {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 0.24rem 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .sim-preset-btn:hover { border-color: var(--emerald); color: var(--ink); }
+    .sim-preset-btn.active { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald-dark); }
+
+    .sim-card input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--rule-strong);
+      outline: none;
+      margin: 0.45rem 0 0.85rem;
+    }
+    .sim-card input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 2.5px solid var(--surface);
+      box-shadow: 0 0 0 2px var(--emerald), 0 2px 6px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+
+    .sim-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--rule);
+    }
+    .sim-stat-lbl { font-size: 0.69rem; color: var(--ink-3); display: block; }
+    .sim-stat-val { font-size: 0.86rem; font-weight: 700; margin-top: 0.12rem; display: block; }
 
     .risk-list {
       list-style: none;
@@ -1098,7 +1325,11 @@
     <section id="view-brief" class="view-panel">
       <div class="brief-sheet">
         <div class="sheet-banner">
-          <h2 class="sheet-banner-title">SolNaija Daily Brief</h2>
+          <div>
+            <div class="sheet-banner-kicker">On-Chain Market Dispatch</div>
+            <h2 class="sheet-banner-title">SolNaija Daily Brief</h2>
+            <div id="banner-meta" class="sheet-banner-meta"></div>
+          </div>
           <div class="sheet-banner-controls">
             <button class="banner-pill active" id="mode-single" onclick="setBriefMode('single')">Single language</button>
             <button class="banner-pill" id="mode-compare" onclick="setBriefMode('compare')">Compare all 3</button>
@@ -1139,13 +1370,15 @@
   <!-- Slide-Over Pool Inspector -->
   <div id="backdrop" class="backdrop" onclick="closeDrawer()"></div>
   <aside id="drawer" class="drawer" aria-label="Pool Inspector">
-    <div class="drawer-head">
-      <div>
-        <div id="d-verdict" style="margin-bottom:0.35rem;"></div>
-        <h2 id="d-title" style="font-family:var(--serif); font-size:1.65rem; font-weight:400; line-height:1.1;"></h2>
-        <div id="d-sub" style="font-size:0.79rem; color:var(--ink-2); margin-top:0.2rem;"></div>
+    <div id="drawer-head" class="drawer-head">
+      <div class="drawer-head-left">
+        <div id="d-ring" class="health-ring-wrap"></div>
+        <div>
+          <h2 id="d-title" style="font-size:1.3rem; font-weight:700; letter-spacing:-0.02em; line-height:1.15;"></h2>
+          <div id="d-sub" class="drawer-meta-pills"></div>
+        </div>
       </div>
-      <button class="btn btn-ghost" onclick="closeDrawer()">Close</button>
+      <button class="btn btn-ghost" onclick="closeDrawer()" aria-label="Close inspector">Close</button>
     </div>
     <div id="d-body" class="drawer-body"></div>
   </aside>
@@ -1188,7 +1421,11 @@
       solTf: "1m",
       solCandles: [],
       candleCache: {},
-      candleAbort: null
+      candleAbort: null,
+      prevPrices: {},
+      priceFlash: {},
+      prevSolUsd: null,
+      solFlash: ""
     };
 
     const SOL_USDC_POOL = "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE";
@@ -1384,18 +1621,44 @@
 
     function badge(p) {
       const cls = p.verdict === "HEALTHY" ? "v-healthy" : p.verdict === "WATCH" ? "v-watch" : "v-risk";
-      const lbl = p.verdict === "HIGH_RISK" ? "HIGH RISK" : p.verdict;
-      return `<span class="verdict ${cls}">${lbl} ${p.health_score}%</span>`;
+      const lbl = p.verdict === "HIGH_RISK" ? "High Risk" : p.verdict === "WATCH" ? "Watch" : "Healthy";
+      return `<span class="verdict ${cls}"><span class="verdict-dot"></span><span>${lbl}</span><span class="verdict-pct">${p.health_score}%</span></span>`;
     }
 
-    function applyData(snap, pillLabel, isSnap) {
-      state.summary = Engine.summarizeMarket(snap);
+    function applyData(snap, pillLabel, isSnap, detectTicks = false) {
+      const nextSummary = Engine.summarizeMarket(snap);
+      if (detectTicks && state.summary) {
+        const nextFlash = {};
+        for (const p of nextSummary.all) {
+          const prev = state.prevPrices[p.address];
+          if (typeof prev === "number" && prev > 0 && p.price_usd !== prev) {
+            nextFlash[p.address] = p.price_usd > prev ? "flash-up" : "flash-down";
+          }
+        }
+        state.priceFlash = nextFlash;
+
+        const nextSol = nextSummary.market_fx.sol_usd;
+        if (typeof state.prevSolUsd === "number" && nextSol !== state.prevSolUsd) {
+          state.solFlash = nextSol > state.prevSolUsd ? "flash-up" : "flash-down";
+        } else {
+          state.solFlash = "";
+        }
+      }
+
+      for (const p of nextSummary.all) state.prevPrices[p.address] = p.price_usd;
+      state.prevSolUsd = nextSummary.market_fx.sol_usd;
+
+      state.summary = nextSummary;
       state.reports = Engine.buildAllReports(state.summary);
       setFeedPill(pillLabel, isSnap);
       renderAll();
+
+      if (detectTicks) {
+        setTimeout(() => { state.priceFlash = {}; state.solFlash = ""; }, 1500);
+      }
     }
 
-    async function fetchLive(plan, key) {
+    async function fetchLive(plan, key, silent = false) {
       let fxUrl = "https://api.coingecko.com/api/v3/simple/price?ids=solana,usd-coin&vs_currencies=usd,ngn&include_24hr_change=true";
       let trendUrl = "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?include=dex&page=1";
       let newUrl = "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?include=dex&page=1";
@@ -1411,6 +1674,38 @@
       } else if (key && plan === "demo") {
         headers = { "x-cg-demo-api-key": key, accept: "application/json" };
         label = "Live · CoinGecko Demo";
+      }
+
+      // On the public free tier, stagger 10s background ticks (1 request per tick) to stay well under rate limits
+      if (silent && !(key && plan === "pro") && state.summary) {
+        state.pollTick = (state.pollTick || 0) + 1;
+        const fetchTrend = state.pollTick % 2 === 1;
+        const targetUrl = fetchTrend ? trendUrl : newUrl;
+        const res = await fetch(targetUrl, { headers });
+        if (!res.ok) throw new Error(String(res.status));
+        const json = await res.json();
+        const incMap = {};
+        for (const inc of (json.included || [])) incMap[inc.id] = inc;
+        const freshPools = (json.data || []).slice(0, 10).map((i) => Engine.normalizeGeckoPool(i, incMap));
+        const quoteSol = parseFloat(json.data?.[0]?.attributes?.quote_token_price_usd || "0");
+        const prevFx = state.summary.market_fx || FALLBACK_SNAPSHOT.market_fx;
+        const solUsd = (quoteSol > 5 && quoteSol < 1000) ? quoteSol : prevFx.sol_usd;
+        const usdNgn = prevFx.usd_ngn;
+        return {
+          snapshot: {
+            generated_at: new Date().toISOString(),
+            source: label,
+            market_fx: {
+              sol_usd: Number(solUsd.toFixed(2)),
+              sol_ngn: Math.round(solUsd * usdNgn),
+              usd_ngn: usdNgn,
+              sol_24h_change_pct: prevFx.sol_24h_change_pct
+            },
+            trending_pools: fetchTrend ? freshPools : state.summary.trending,
+            new_pools: fetchTrend ? state.summary.new_pools : freshPools
+          },
+          label
+        };
       }
 
       const [fxSettled, trendSettled, newSettled] = await Promise.allSettled([
@@ -1454,8 +1749,8 @@
       };
     }
 
-    async function refreshMarketData(force = false) {
-      setFeedPill("Syncing…", false);
+    async function refreshMarketData(force = false, silent = false) {
+      if (!silent) setFeedPill("Syncing…", false);
       const plan = document.getElementById("cg-plan").value;
       const key = document.getElementById("cg-key").value.trim();
 
@@ -1464,22 +1759,21 @@
           const r = await fetch(`/api/pulse${force ? "?refresh=1" : ""}`);
           if (r.ok) {
             const d = await r.json();
-            state.summary = d.summary;
-            state.reports = d.reports;
-            setFeedPill(d.apiKeyConfigured ? "Live · Pro Proxy" : "Live · CoinGecko", false);
-            renderAll();
+            applyData({ ...d.summary, trending_pools: d.summary.trending, new_pools: d.summary.new_pools }, d.apiKeyConfigured ? "Live · Pro Proxy" : "Live · CoinGecko", false, silent);
             return;
           }
         } catch (_) {}
       }
 
       try {
-        const { snapshot, label } = await fetchLive(plan, key);
-        applyData(snapshot, label, false);
+        const { snapshot, label } = await fetchLive(plan, key, silent);
+        applyData(snapshot, label, false, silent);
         document.getElementById("api-msg").textContent = `Synced live Solana pools at ${new Date().toLocaleTimeString()}.`;
       } catch (err) {
-        applyData(FALLBACK_SNAPSHOT, "Offline snapshot", true);
-        document.getElementById("api-msg").textContent = `Live feed unreachable (${err.message}); displaying captured Dec 11 Solana pools.`;
+        if (!silent) {
+          applyData(FALLBACK_SNAPSHOT, "Offline snapshot", true, false);
+          document.getElementById("api-msg").textContent = `Live feed unreachable (${err.message}); displaying captured Dec 11 Solana pools.`;
+        }
       }
     }
 
@@ -1572,6 +1866,14 @@
     function renderStats() {
       const fx = state.summary.market_fx;
       const h = state.summary.highlights;
+      const bannerMeta = document.getElementById("banner-meta");
+      if (bannerMeta) {
+        bannerMeta.innerHTML = `
+          <span class="banner-chip">SOL ₦${Math.round(fx.sol_ngn).toLocaleString("en-US")} ($${Number(fx.sol_usd).toFixed(2)})</span>
+          <span class="banner-chip">${h.total_pools_scanned} Pools Screened</span>
+          <span class="banner-chip">${h.high_risk_count} High Risk</span>
+        `;
+      }
       const chCls = fx.sol_24h_change_pct >= 0 ? "pos" : "neg";
       const sign = fx.sol_24h_change_pct >= 0 ? "+" : "";
 
@@ -1579,7 +1881,7 @@
         <div class="stat-item">
           <span class="stat-label">SOL spot</span>
           <span class="stat-val">
-            ${state.currency === "ngn" ? `₦${Math.round(fx.sol_ngn).toLocaleString("en-US")}` : `$${fx.sol_usd}`}
+            <span class="price-cell ${state.solFlash}">${state.currency === "ngn" ? `₦${Math.round(fx.sol_ngn).toLocaleString("en-US")}` : `$${fx.sol_usd}`}</span>
             <span class="stat-delta ${chCls}">${sign}${fx.sol_24h_change_pct}%</span>
           </span>
         </div>
@@ -1628,13 +1930,14 @@
         const ratioHtml = p.vol_liq_ratio > 10
           ? `<span class="ratio-note ${p.vol_liq_ratio > 20 ? "neg" : "warn"}">${p.vol_liq_ratio}x</span>`
           : "";
+        const flashCls = state.priceFlash[p.address] || "";
         return `
           <tr class="${sel ? "selected" : ""}" onclick="selectPool('${esc(p.address)}')">
             <td>
               <div class="pool-name">${esc(p.name)}</div>
               <div class="pool-meta">${esc(p.dex)} · ${p.age_label}</div>
             </td>
-            <td class="num mono">${isNgn ? p.formatted.price_ngn : p.formatted.price_usd}</td>
+            <td class="num mono"><span class="price-cell ${flashCls}">${isNgn ? p.formatted.price_ngn : p.formatted.price_usd}</span></td>
             <td class="num mono ${chCls}">${p.formatted.change_24h}</td>
             <td class="num mono">${isNgn ? p.formatted.reserve_ngn : p.formatted.reserve_usd}</td>
             <td class="num mono">${isNgn ? p.formatted.volume_24h_ngn : p.formatted.volume_24h_usd}${ratioHtml}</td>
@@ -1674,6 +1977,14 @@
       };
       const fx = state.summary.market_fx;
       const h = state.summary.highlights;
+      const bannerMeta = document.getElementById("banner-meta");
+      if (bannerMeta) {
+        bannerMeta.innerHTML = `
+          <span class="banner-chip">SOL ₦${Math.round(fx.sol_ngn).toLocaleString("en-US")} ($${Number(fx.sol_usd).toFixed(2)})</span>
+          <span class="banner-chip">${h.total_pools_scanned} Pools Screened</span>
+          <span class="banner-chip">${h.high_risk_count} High Risk</span>
+        `;
+      }
       const beatMeta = [
         `SOL Spot: ₦${Math.round(fx.sol_ngn).toLocaleString("en-US")} ($${Number(fx.sol_usd).toFixed(2)}) · 1 USD ≈ ₦${Math.round(fx.usd_ngn).toLocaleString("en-US")}\n${h.total_pools_scanned} Solana pools screened · ${h.high_risk_count} flagged High Risk`,
         h.top_gainer ? `${h.top_gainer.name} · ${h.top_gainer.dex}\n24h Change: ${h.top_gainer.formatted.change_24h} · Liquidity: ${h.top_gainer.formatted.reserve_ngn}` : "",
@@ -1826,54 +2137,86 @@
       const lossNgn = sellNgn - netNgn;
       const alertText = Engine.buildSinglePoolAlert(p, state.lang);
 
-      document.getElementById("d-verdict").innerHTML = badge(p);
+      const headEl = document.getElementById("drawer-head");
+      headEl.className = "drawer-head" + (p.verdict === "HIGH_RISK" ? " risk-head" : p.verdict === "WATCH" ? " watch-head" : "");
+
+      const ringColor = p.verdict === "HEALTHY" ? "var(--emerald)" : p.verdict === "WATCH" ? "var(--amber)" : "var(--crimson)";
+      const circ = 2 * Math.PI * 22;
+      const offset = circ * (1 - p.health_score / 100);
+      document.getElementById("d-ring").innerHTML = `
+        <svg viewBox="0 0 54 54">
+          <circle cx="27" cy="27" r="22" fill="none" stroke="var(--rule-strong)" stroke-width="4" />
+          <circle cx="27" cy="27" r="22" fill="none" stroke="${ringColor}" stroke-width="4" stroke-linecap="round"
+            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" />
+        </svg>
+        <span class="health-ring-val">${p.health_score}%</span>
+      `;
+
       document.getElementById("d-title").textContent = p.name;
-      document.getElementById("d-sub").textContent = `${p.dex} · Age ${p.age_label} · ${p.buy_pressure_pct}% buys`;
+      document.getElementById("d-sub").innerHTML = `
+        <span class="d-meta-pill">${esc(p.dex)}</span>
+        <span class="d-meta-pill">Age ${p.age_label}</span>
+        <span class="d-meta-pill">${p.buy_pressure_pct}% buys</span>
+      `;
 
       const flagsHtml = p.flag_explanations.length
         ? p.flag_explanations.map((f) => `<li>${esc(f[state.lang] || f.en)}</li>`).join("")
         : `<li class="ok">${state.lang === "ha" ? "Babu babbar alamar haɗari yanzu." : state.lang === "pcm" ? "No major risk flag right now." : "No major risk flags triggered."}</li>`;
 
+      const presets = [100, 1000, 5000, 10000];
+
       document.getElementById("d-body").innerHTML = `
         <div class="d-grid">
           <div class="d-cell">
-            <div class="d-label">Price</div>
+            <div class="d-label">Token Price</div>
             <div class="d-val">${p.formatted.price_ngn}</div>
-            <div class="d-sub">${p.formatted.price_usd} (${p.formatted.change_24h})</div>
+            <div class="d-sub">${p.formatted.price_usd} <span class="${p.price_change_24h_pct >= 0 ? "pos" : "neg"}">(${p.formatted.change_24h})</span></div>
           </div>
           <div class="d-cell">
-            <div class="d-label">Liquidity</div>
+            <div class="d-label">Pool Reserves</div>
             <div class="d-val">${p.formatted.reserve_ngn}</div>
             <div class="d-sub">${p.formatted.reserve_usd}</div>
           </div>
           <div class="d-cell">
-            <div class="d-label">24h Volume / Liq</div>
-            <div class="d-val">${p.vol_liq_ratio}x</div>
-            <div class="d-sub">${p.formatted.volume_24h_usd}</div>
+            <div class="d-label">24h Vol / Liq</div>
+            <div class="d-val ${p.vol_liq_ratio > 20 ? "neg" : ""}">${p.vol_liq_ratio}x</div>
+            <div class="d-sub">${p.formatted.volume_24h_usd} vol</div>
           </div>
           <div class="d-cell">
-            <div class="d-label">24h Trades</div>
+            <div class="d-label">24h Order Flow</div>
             <div class="d-val">${(p.buys_24h + p.sells_24h).toLocaleString()}</div>
             <div class="d-sub">${p.buys_24h.toLocaleString()}B / ${p.sells_24h.toLocaleString()}S</div>
+            <div class="flow-track"><div class="flow-fill" style="width:${p.buy_pressure_pct}%;"></div></div>
           </div>
         </div>
 
         <div class="sim-card">
-          <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
-            <strong>Exit slippage estimate</strong>
-            <span class="mono">Sell ${Engine.formatUsd(state.simSellUsd)} (${Engine.formatNgn(sellNgn)})</span>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <strong style="font-size:0.84rem;">Exit slippage simulator</strong>
+            <span class="mono" style="font-size:0.82rem; font-weight:700;">Sell ${Engine.formatUsd(state.simSellUsd)} (${Engine.formatNgn(sellNgn)})</span>
+          </div>
+          <div class="sim-presets">
+            ${presets.map((amt) => `<button class="sim-preset-btn ${state.simSellUsd === amt ? "active" : ""}" onclick="updateSlider(${amt})">$${amt >= 1000 ? (amt / 1000) + "K" : amt}</button>`).join("")}
           </div>
           <input type="range" min="100" max="25000" step="100" value="${state.simSellUsd}" oninput="updateSlider(this.value)" />
-          <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
-            <span>Impact: <strong class="mono ${sim.impactPct > 5 ? "neg" : "pos"}">~${sim.impactPct}%</strong></span>
-            <span>Loss: <strong class="mono neg">${Engine.formatNgn(lossNgn)}</strong></span>
+          <div class="sim-summary-grid">
+            <div>
+              <span class="sim-stat-lbl">Price impact</span>
+              <span class="sim-stat-val mono ${sim.impactPct > 5 ? "neg" : "pos"}">~${sim.impactPct}%</span>
+            </div>
+            <div>
+              <span class="sim-stat-lbl">Slippage loss</span>
+              <span class="sim-stat-val mono neg">${Engine.formatNgn(lossNgn)}</span>
+            </div>
+            <div>
+              <span class="sim-stat-lbl">Est. net received</span>
+              <span class="sim-stat-val mono">${Engine.formatNgn(netNgn)}</span>
+            </div>
           </div>
-          <div style="font-size:0.76rem; color:var(--ink-2); margin-top:0.35rem;">
-            Est. net received: <strong class="mono">${Engine.formatNgn(netNgn)}</strong> (${Engine.formatUsd(sim.netUsd)}). Constant-product estimate.
-          </div>
+          <div style="font-size:0.72rem; color:var(--ink-3); margin-top:0.55rem;">Constant-product estimate (${Engine.formatUsd(sim.netUsd)} net). Verify live quotes on Jupiter.</div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
           <strong style="font-size:0.83rem;">Risk factors</strong>
           <div class="seg" style="transform:scale(0.88); transform-origin:right;">
             <button class="${state.lang === "ha" ? "active" : ""}" onclick="setLang('ha')">HA</button>
@@ -1883,7 +2226,7 @@
         </div>
         <ul class="risk-list">${flagsHtml}</ul>
 
-        <div class="post-card" style="padding:0.85rem 1rem; margin-bottom:0.75rem;">
+        <div class="post-card" style="padding:0.9rem 1rem; margin-bottom:0.8rem;">
           <div class="post-body" style="font-size:0.82rem;">${esc(alertText)}</div>
           <div class="post-footer">
             <span>${alertText.length} / 280 chars</span>
@@ -1893,8 +2236,8 @@
         <div id="d-toast" class="toast" style="margin-bottom:0.75rem;"></div>
 
         <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
-          ${p.address ? `<a class="btn btn-secondary" href="https://www.geckoterminal.com/solana/pools/${encodeURIComponent(p.address)}" target="_blank" rel="noopener">GeckoTerminal</a>` : ""}
-          ${p.address ? `<a class="btn btn-secondary" href="https://solscan.io/account/${encodeURIComponent(p.address)}" target="_blank" rel="noopener">Solscan</a>` : ""}
+          ${p.address ? `<a class="btn btn-secondary" style="flex:1;" href="https://www.geckoterminal.com/solana/pools/${encodeURIComponent(p.address)}" target="_blank" rel="noopener">GeckoTerminal ↗</a>` : ""}
+          ${p.address ? `<a class="btn btn-secondary" style="flex:1;" href="https://solscan.io/account/${encodeURIComponent(p.address)}" target="_blank" rel="noopener">Solscan ↗</a>` : ""}
         </div>
       `;
     }
@@ -1983,9 +2326,14 @@
     if (savedPlan) document.getElementById("cg-plan").value = savedPlan;
     if (savedKey) document.getElementById("cg-key").value = savedKey;
 
-    applyData(FALLBACK_SNAPSHOT, "Syncing…", false);
-    refreshMarketData(false);
+    applyData(FALLBACK_SNAPSHOT, "Syncing…", false, false);
+    refreshMarketData(false, false);
     fetchSolCandles("1m");
+
+    // Live 10-second background price ticker with subtle green/red flash on price changes
+    setInterval(() => {
+      if (!document.hidden) refreshMarketData(false, true);
+    }, 10000);
   </script>
 </body>
 </html>
