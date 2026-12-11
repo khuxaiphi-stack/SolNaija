@@ -965,16 +965,22 @@
           if (r.ok) pools = (await r.json()).pools || [];
         }
         if (!pools.length) {
+          const plan = document.getElementById("cg-plan").value;
+          const key = document.getElementById("cg-key").value.trim();
+          const usePro = Boolean(key && plan === "pro");
+          const baseOnchain = usePro ? "https://pro-api.coingecko.com/api/v3/onchain" : "https://api.geckoterminal.com/api/v2";
+          const headers = usePro ? { "x-cg-pro-api-key": key, accept: "application/json" } : { accept: "application/json" };
+
           const isAddr = /^[1-9A-HJ-NP-Za-km-z]{32,48}$/.test(q);
           let raw = [], incMap = {};
           if (isAddr) {
-            let res = await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${q}?include=dex`);
+            let res = await fetch(`${baseOnchain}/networks/solana/pools/${q}?include=dex`, { headers });
             if (res.ok) {
               const j = await res.json();
               incMap = Object.fromEntries((j.included || []).map((i) => [i.id, i]));
               if (j.data) raw = [j.data];
             } else {
-              res = await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/tokens/${q}/pools?include=dex&page=1`);
+              res = await fetch(`${baseOnchain}/networks/solana/tokens/${q}/pools?include=dex&page=1`, { headers });
               if (res.ok) {
                 const j = await res.json();
                 incMap = Object.fromEntries((j.included || []).map((i) => [i.id, i]));
@@ -982,7 +988,7 @@
               }
             }
           } else {
-            const res = await fetch(`https://api.geckoterminal.com/api/v2/search/pools?query=${encodeURIComponent(q)}&network=solana&include=dex`);
+            const res = await fetch(`${baseOnchain}/search/pools?query=${encodeURIComponent(q)}&network=solana&include=dex`, { headers });
             if (res.ok) {
               const j = await res.json();
               incMap = Object.fromEntries((j.included || []).map((i) => [i.id, i]));
