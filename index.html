@@ -1985,7 +1985,7 @@
       updateLiveSolCandle(nextSummary.market_fx.sol_usd);
 
       setFeedPill(state.wsConnected ? "Live · Pro WebSocket" : pillLabel, isSnap);
-      renderAll();
+      renderAll(detectTicks);
 
       if (state.wsConnected) syncProWebSocketTokens();
 
@@ -2049,17 +2049,18 @@
 
     function scheduleWsRender() {
       if (wsRenderTimer) return;
+      // Uniform, calm 2-second synchronized heartbeat so prices tick together smoothly without spasming
       wsRenderTimer = setTimeout(() => {
         wsRenderTimer = null;
         if (!state.summary) return;
         state.reports = Engine.buildAllReports(state.summary);
         renderStats();
-        renderTable();
+        renderTable(true);
         if (state.view === "brief") renderBrief();
         if (state.selectedPool) renderDrawer();
         clearTimeout(window.__flashClearTimer);
-        window.__flashClearTimer = setTimeout(() => { state.priceFlash = {}; state.solFlash = ""; }, 1000);
-      }, 160);
+        window.__flashClearTimer = setTimeout(() => { state.priceFlash = {}; state.solFlash = ""; }, 1150);
+      }, 2000);
     }
 
     function handleWsMessage(raw) {
@@ -2455,7 +2456,7 @@
       requestAnimationFrame(() => syncPill(document.querySelector("#d-body .seg"), false));
     }
 
-    function renderTable() {
+    function renderTable(inPlace = false) {
       let list = (state.summary?.all || []).filter((p) => {
         if (state.filter === "trending") return p.category === "trending";
         if (state.filter === "new") return p.category === "new";
@@ -2479,6 +2480,61 @@
       }
 
       const isNgn = state.currency === "ngn";
+      const byAddr = new Map(list.map((p) => [p.address, p]));
+      const existingRows = [...tbody.querySelectorAll("tr[data-addr]")];
+
+      // Non-destructive in-place cell updates during live ticks:
+      // NEVER destroys <tr> DOM nodes so clicking any pool always works instantly with zero spasms
+      if (inPlace && existingRows.length > 0 && existingRows.every((tr) => byAddr.has(tr.dataset.addr))) {
+        for (const tr of existingRows) {
+          const p = byAddr.get(tr.dataset.addr);
+          if (!p) continue;
+          const sel = state.selectedPool && state.selectedPool.address === p.address;
+          tr.classList.toggle("selected", Boolean(sel));
+
+          const priceEl = tr.querySelector('[data-f="price"]');
+          if (priceEl) {
+            const nextPrice = isNgn ? p.formatted.price_ngn : p.formatted.price_usd;
+            if (priceEl.textContent !== nextPrice) priceEl.textContent = nextPrice;
+            const flashCls = state.priceFlash[p.address] || "";
+            if (flashCls) {
+              priceEl.classList.remove("flash-up", "flash-down");
+              void priceEl.offsetWidth;
+              priceEl.classList.add(flashCls);
+            }
+          }
+
+          const chgEl = tr.querySelector('[data-f="chg"]');
+          if (chgEl) {
+            const chCls = p.price_change_24h_pct >= 0 ? "pos" : "neg";
+            chgEl.className = `num mono ${chCls}`;
+            if (chgEl.textContent !== p.formatted.change_24h) chgEl.textContent = p.formatted.change_24h;
+          }
+
+          const liqEl = tr.querySelector('[data-f="liq"]');
+          if (liqEl) {
+            const nextLiq = isNgn ? p.formatted.reserve_ngn : p.formatted.reserve_usd;
+            if (liqEl.textContent !== nextLiq) liqEl.textContent = nextLiq;
+          }
+
+          const volEl = tr.querySelector('[data-f="vol"]');
+          if (volEl) {
+            const ratioHtml = p.vol_liq_ratio > 10
+              ? `<span class="ratio-note ${p.vol_liq_ratio > 20 ? "neg" : "warn"}">${p.vol_liq_ratio}x</span>`
+              : "";
+            const nextVolHtml = `${isNgn ? p.formatted.volume_24h_ngn : p.formatted.volume_24h_usd}${ratioHtml}`;
+            if (volEl.innerHTML !== nextVolHtml) volEl.innerHTML = nextVolHtml;
+          }
+
+          const healthEl = tr.querySelector('[data-f="health"]');
+          if (healthEl) {
+            const nextBadge = badge(p);
+            if (healthEl.innerHTML !== nextBadge) healthEl.innerHTML = nextBadge;
+          }
+        }
+        return;
+      }
+
       tbody.innerHTML = list.map((p) => {
         const chCls = p.price_change_24h_pct >= 0 ? "pos" : "neg";
         const sel = state.selectedPool && state.selectedPool.address === p.address;
@@ -2487,16 +2543,16 @@
           : "";
         const flashCls = state.priceFlash[p.address] || "";
         return `
-          <tr class="${sel ? "selected" : ""}" onclick="selectPool('${esc(p.address)}')">
+          <tr data-addr="${esc(p.address)}" class="${sel ? "selected" : ""}" onclick="selectPool('${esc(p.address)}')">
             <td>
               <div class="pool-name">${esc(p.name)}</div>
               <div class="pool-meta">${esc(p.dex)} · ${p.age_label}</div>
             </td>
-            <td class="num mono"><span class="price-cell ${flashCls}">${isNgn ? p.formatted.price_ngn : p.formatted.price_usd}</span></td>
-            <td class="num mono ${chCls}">${p.formatted.change_24h}</td>
-            <td class="num mono">${isNgn ? p.formatted.reserve_ngn : p.formatted.reserve_usd}</td>
-            <td class="num mono">${isNgn ? p.formatted.volume_24h_ngn : p.formatted.volume_24h_usd}${ratioHtml}</td>
-            <td>${badge(p)}</td>
+            <td class="num mono"><span data-f="price" class="price-cell ${flashCls}">${isNgn ? p.formatted.price_ngn : p.formatted.price_usd}</span></td>
+            <td data-f="chg" class="num mono ${chCls}">${p.formatted.change_24h}</td>
+            <td data-f="liq" class="num mono">${isNgn ? p.formatted.reserve_ngn : p.formatted.reserve_usd}</td>
+            <td data-f="vol" class="num mono">${isNgn ? p.formatted.volume_24h_ngn : p.formatted.volume_24h_usd}${ratioHtml}</td>
+            <td data-f="health">${badge(p)}</td>
           </tr>
         `;
       }).join("");
@@ -2649,11 +2705,11 @@
       document.getElementById("compose-x").href = `https://x.com/intent/tweet?text=${encodeURIComponent(state.reports[state.lang].thread[0] || "")}`;
     }
 
-    function renderAll() {
+    function renderAll(inPlace = false) {
       if (!state.summary) return;
       renderStats();
-      renderTable();
-      renderBrief();
+      renderTable(inPlace);
+      if (!inPlace || state.view === "brief") renderBrief();
       if (state.selectedPool) renderDrawer();
     }
 
