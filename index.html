@@ -138,11 +138,14 @@
     }
 
     .nav-tabs {
+      position: relative;
       display: flex;
       gap: 0.25rem;
     }
 
     .nav-tab {
+      position: relative;
+      z-index: 1;
       background: transparent;
       border: none;
       padding: 0.42rem 0.8rem;
@@ -151,10 +154,36 @@
       font-weight: 600;
       color: var(--ink-2);
       cursor: pointer;
+      transition: color 0.22s ease, background-color 0.2s ease;
     }
 
-    .nav-tab:hover { color: var(--ink); background: var(--subtle); }
-    .nav-tab.active { color: var(--emerald-dark); background: var(--emerald-soft); }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tabs:not(.has-thumb) .nav-tab:hover { background: var(--subtle); }
+    .nav-tab.active { color: var(--emerald-dark); }
+    .nav-tabs:not(.has-thumb) .nav-tab.active { background: var(--emerald-soft); }
+
+    /* Unified Sliding Pill Indicator for All Toggles */
+    .pill-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, width;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+    }
+    .pill-thumb.no-anim { transition: none !important; }
+    .nav-tabs .pill-thumb { background: var(--emerald-soft); border-radius: 6px; }
+    .tf-group .pill-thumb { background: var(--surface); border-radius: 4px; box-shadow: 0 1px 3px rgba(15, 31, 24, 0.1); }
+    .seg .pill-thumb { background: var(--surface); border-radius: 4px; box-shadow: 0 1px 3px rgba(15, 31, 24, 0.1); }
+    .sheet-banner-controls .pill-thumb { background: #ffffff; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+
+    @keyframes themeIconPop {
+      0% { opacity: 0; transform: rotate(-45deg) scale(0.65); }
+      100% { opacity: 1; transform: rotate(0deg) scale(1); }
+    }
+    .theme-btn.pop svg { animation: themeIconPop 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .topbar-right {
       display: flex;
@@ -430,6 +459,7 @@
     }
 
     .tf-group {
+      position: relative;
       display: inline-flex;
       gap: 2px;
       background: var(--subtle);
@@ -438,6 +468,8 @@
     }
 
     .tf-btn {
+      position: relative;
+      z-index: 1;
       background: transparent;
       border: none;
       padding: 0.16rem 0.44rem;
@@ -447,11 +479,12 @@
       color: var(--ink-2);
       border-radius: 4px;
       cursor: pointer;
+      transition: color 0.22s ease;
     }
     .tf-btn:hover { color: var(--ink); }
-    .tf-btn.active {
+    .tf-btn.active { color: var(--emerald-dark); }
+    .tf-group:not(.has-thumb) .tf-btn.active {
       background: var(--surface);
-      color: var(--emerald-dark);
       box-shadow: 0 1px 2px rgba(15, 31, 24, 0.08);
     }
 
@@ -541,8 +574,12 @@
     .lookup-chip:hover { border-color: var(--emerald); background: var(--emerald-soft); }
 
     /* View Containers */
+    @keyframes viewFadeIn {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
     .view-panel { display: none; }
-    .view-panel.active { display: block; }
+    .view-panel.active { display: block; animation: viewFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
 
     /* Toolbar */
     .toolbar {
@@ -555,6 +592,7 @@
     }
 
     .seg {
+      position: relative;
       display: inline-flex;
       background: var(--subtle);
       border: 1px solid var(--rule);
@@ -563,6 +601,8 @@
     }
 
     .seg button {
+      position: relative;
+      z-index: 1;
       background: transparent;
       border: none;
       padding: 0.36rem 0.75rem;
@@ -571,10 +611,12 @@
       color: var(--ink-2);
       border-radius: 4px;
       cursor: pointer;
+      transition: color 0.22s ease;
     }
-    .seg button.active {
+    .seg button:hover { color: var(--ink); }
+    .seg button.active { color: var(--ink); }
+    .seg:not(.has-thumb) button.active {
       background: var(--surface);
-      color: var(--ink);
       box-shadow: 0 1px 2px rgba(15, 31, 24, 0.08);
     }
 
@@ -841,6 +883,7 @@
     }
 
     .sheet-banner-controls {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 3px;
@@ -852,6 +895,8 @@
     }
 
     .banner-pill {
+      position: relative;
+      z-index: 1;
       background: transparent;
       color: rgba(255, 255, 255, 0.84);
       border: none;
@@ -860,9 +905,11 @@
       font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
+      transition: color 0.24s ease;
     }
     .banner-pill:hover { color: #ffffff; }
-    .banner-pill.active { background: #ffffff; color: #063a2a; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
+    .banner-pill.active { color: #063a2a; font-weight: 600; }
+    .sheet-banner-controls:not(.has-thumb) .banner-pill.active { background: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
 
     .sheet-body {
       padding: 2.25rem 3rem 2.5rem;
@@ -1265,7 +1312,9 @@
       font-weight: 600;
       color: var(--ink-2);
       cursor: pointer;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.14s ease;
     }
+    .sim-preset-btn:active { transform: scale(0.95); }
     .sim-preset-btn:hover { border-color: var(--emerald); color: var(--ink); }
     .sim-preset-btn.active { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald-dark); }
 
@@ -1663,6 +1712,7 @@
       ["1m", "2h", "4h", "1d"].forEach((k) => {
         document.getElementById("tf-" + k)?.classList.toggle("active", k === tf);
       });
+      syncPill(document.querySelector(".tf-group"), true);
       fetchSolCandles(tf);
     }
 
@@ -2052,6 +2102,7 @@
           <span class="stat-val neg">${h.high_risk_count} / ${h.total_pools_scanned}</span>
         </div>
       `;
+      requestAnimationFrame(() => syncPill(document.querySelector("#d-body .seg"), false));
     }
 
     function renderTable() {
@@ -2431,6 +2482,35 @@
             </a>` : ""}
         </div>
       `;
+      requestAnimationFrame(() => syncPill(document.querySelector("#d-body .seg"), false));
+    }
+
+    function syncPill(container, animate = true) {
+      if (!container) return;
+      const active = container.querySelector(":scope > button.active");
+      if (!active || active.offsetWidth === 0) return;
+      let thumb = container.querySelector(":scope > .pill-thumb");
+      if (!thumb) {
+        thumb = document.createElement("span");
+        thumb.className = "pill-thumb no-anim";
+        container.prepend(thumb);
+        container.classList.add("has-thumb");
+        animate = false;
+      }
+      if (!animate) thumb.classList.add("no-anim");
+      else thumb.classList.remove("no-anim");
+      thumb.style.width = active.offsetWidth + "px";
+      thumb.style.height = active.offsetHeight + "px";
+      thumb.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+      thumb.style.opacity = "1";
+      if (!animate) {
+        void thumb.offsetWidth;
+        thumb.classList.remove("no-anim");
+      }
+    }
+
+    function syncAllPills(animate = false) {
+      document.querySelectorAll(".nav-tabs, .tf-group, .seg, .sheet-banner-controls").forEach((el) => syncPill(el, animate));
     }
 
     function setView(v) {
@@ -2439,17 +2519,21 @@
         document.getElementById("nav-" + k).classList.toggle("active", k === v);
         document.getElementById("view-" + k).classList.toggle("active", k === v);
       });
+      syncPill(document.querySelector(".nav-tabs"), true);
+      requestAnimationFrame(() => syncAllPills(false));
     }
 
     function setFilter(f) {
       state.filter = f;
       ["all", "trending", "new", "risk"].forEach((k) => document.getElementById("f-" + k).classList.toggle("active", k === f));
+      syncPill(document.getElementById("f-" + f)?.parentElement, true);
       renderTable();
     }
 
     function setCurrency(c) {
       state.currency = c;
       ["ngn", "usd"].forEach((k) => document.getElementById("cur-" + k).classList.toggle("active", k === c));
+      syncPill(document.getElementById("cur-" + c)?.parentElement, true);
       renderStats();
       renderSolChart();
       renderTable();
@@ -2460,6 +2544,7 @@
     function setLang(l) {
       state.lang = l;
       ["ha", "pcm", "en"].forEach((k) => document.getElementById("lang-" + k).classList.toggle("active", k === l));
+      syncPill(document.getElementById("lang-seg"), true);
       renderBrief();
       if (state.selectedPool) renderDrawer();
     }
@@ -2467,7 +2552,9 @@
     function setBriefMode(m) {
       state.briefMode = m;
       ["single", "compare"].forEach((k) => document.getElementById("mode-" + k).classList.toggle("active", k === m));
+      syncPill(document.querySelector(".sheet-banner-controls"), true);
       renderBrief();
+      requestAnimationFrame(() => syncPill(document.getElementById("lang-seg"), false));
     }
 
     function copyPost(i) { copySafe(state.reports[state.lang].thread[i], "brief-toast", `Post ${i + 1} copied`); }
@@ -2499,6 +2586,11 @@
       if (btn) {
         btn.innerHTML = theme === "dark" ? SUN_SVG : MOON_SVG;
         btn.title = theme === "dark" ? "Switch to light mode" : "Switch to night mode";
+        if (animate) {
+          btn.classList.remove("pop");
+          void btn.offsetWidth;
+          btn.classList.add("pop");
+        }
       }
       if (state.solCandles.length) renderSolChart();
     }
@@ -2520,6 +2612,8 @@
     applyData(FALLBACK_SNAPSHOT, "Syncing…", false, false);
     refreshMarketData(false, false);
     fetchSolCandles("1m");
+    requestAnimationFrame(() => syncAllPills(false));
+    window.addEventListener("resize", () => syncAllPills(false));
 
     // Live 10-second background price ticker with subtle green/red flash on price changes
     setInterval(() => {
