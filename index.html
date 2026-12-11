@@ -2529,13 +2529,13 @@
           const isAddr = /^[1-9A-HJ-NP-Za-km-z]{32,48}$/.test(q);
           let raw = [], incMap = {};
           if (isAddr) {
-            let res = await fetch(`${baseOnchain}/networks/solana/pools/${q}?include=dex`, { headers });
+            let res = await fetch(`${baseOnchain}/networks/solana/pools/${q}?include=dex,base_token`, { headers });
             if (res.ok) {
               const j = await res.json();
               incMap = Object.fromEntries((j.included || []).map((i) => [i.id, i]));
               if (j.data) raw = [j.data];
             } else {
-              res = await fetch(`${baseOnchain}/networks/solana/tokens/${q}/pools?include=dex&page=1`, { headers });
+              res = await fetch(`${baseOnchain}/networks/solana/tokens/${q}/pools?include=dex,base_token&page=1`, { headers });
               if (res.ok) {
                 const j = await res.json();
                 incMap = Object.fromEntries((j.included || []).map((i) => [i.id, i]));
@@ -2543,7 +2543,7 @@
               }
             }
           } else {
-            const res = await fetch(`${baseOnchain}/search/pools?query=${encodeURIComponent(q)}&network=solana&include=dex`, { headers });
+            const res = await fetch(`${baseOnchain}/search/pools?query=${encodeURIComponent(q)}&network=solana&include=dex,base_token`, { headers });
             if (res.ok) {
               const j = await res.json();
               incMap = Object.fromEntries((j.included || []).map((i) => [i.id, i]));
@@ -2615,10 +2615,25 @@
       requestAnimationFrame(() => syncPill(document.querySelector("#d-body .seg"), false));
     }
 
+    function handleAvatarError(img, fallbackUrl, sym) {
+      if (fallbackUrl && img.dataset.triedFallback !== "1") {
+        img.dataset.triedFallback = "1";
+        img.src = fallbackUrl;
+        return;
+      }
+      if (img.parentElement) img.parentElement.textContent = sym;
+    }
+
     function tokenAvatarHtml(p) {
       const sym = String(p.symbol || p.name || "?").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "?";
-      if (p.image_url) {
-        return `<span class="token-avatar"><img src="${esc(p.image_url)}" alt="${esc(p.symbol || "")}" loading="lazy" onerror="this.parentElement.textContent='${esc(sym)}'" /></span>`;
+      const mint = p.base_token_address || "";
+      const dsFallback = mint && mint.length >= 32
+        ? `https://dd.dexscreener.com/ds-data/tokens/solana/${encodeURIComponent(mint)}.png`
+        : "";
+      const primary = p.image_url || dsFallback;
+      const secondary = p.image_url ? dsFallback : "";
+      if (primary) {
+        return `<span class="token-avatar"><img src="${esc(primary)}" alt="${esc(p.symbol || "")}" loading="lazy" referrerpolicy="no-referrer" onerror="handleAvatarError(this,'${esc(secondary)}','${esc(sym)}')" /></span>`;
       }
       return `<span class="token-avatar">${esc(sym)}</span>`;
     }

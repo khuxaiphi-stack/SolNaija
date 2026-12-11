@@ -73,7 +73,7 @@
     const baseTokenId = item?.relationships?.base_token?.data?.id || "";
     const baseTokenAddress = baseTokenId.replace(/^solana_/, "");
     const rawImg = includedMap[baseTokenId]?.attributes?.image_url || "";
-    const imageUrl = rawImg && !rawImg.includes("missing.png") ? rawImg : "";
+    const imageUrl = (rawImg && /^https?:\/\//i.test(rawImg) && !rawImg.includes("missing.png")) ? rawImg : "";
 
     return {
       id: item?.id || `solana_${attr.address || Math.random().toString(36).slice(2)}`,
